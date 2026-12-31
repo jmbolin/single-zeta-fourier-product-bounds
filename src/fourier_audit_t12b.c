@@ -1,14 +1,14 @@
 /*
- * Track 12B: Zero-Float __int128 Continuous Two-Envelope All-R Fourier Verifier
+ * Track 12B v2.0.0: Zero-Float __int128 Continuous Two-Envelope All-R Fourier Verifier
  * (fourier_audit_t12b.c)
  *
  * Freestanding C11 using ONLY <stdint.h>, <stddef.h>, <stdbool.h> for
- * zero-dependency, zero-warning compilation under Clang 23.1.0:
- *   cc -O3 -fPIC -Wall -Wextra -shared fourier_audit_t12b.c -o libfourier_audit_t12b.so
+ * zero-dependency, zero-warning portable compilation across Windows, Linux, and macOS:
+ *   cc -O3 -Wall -Wextra -Werror -fPIC -shared fourier_audit_t12b.c -o libfourier_audit_t12b.so
  *
  * Exports three exact __int128 continuous interval verification kernels:
  *   1. fourier_audit_B_int128_chunk:
- *        Certifies B(theta) <= limit_mult across all subintervals I_m covering [0, pi].
+ *        Certifies P(theta) <= limit_mult across all subintervals I_m covering [0, pi].
  *        Allows limit_mult >= 0 (limit_mult = 1, 2, 4 for B_11, B_12, B_22;
  *        limit_mult = 0 for C_11, C_12, C_22 and scalar C).
  *   2. fourier_audit_Delta_2env_int128_chunk:
@@ -20,9 +20,10 @@
  *        2-endpoint affine Taylor expansion + Gershgorin 2nd-order remainder E_2 +
  *        Sylvester's criterion (m11 > 0, m22 > 0, det > 0) (Target 2).
  *
- * Both P_2 = p * p and Q_2 = q * q_tilde (q(t) = sin(pi t), q_tilde(t) = q(-t)) are real, even, supported on [-1, 1],
- * continuous on [0, 1], and C^infinity on (0, 1), with integer S_sub aligning every box
- * endpoint strictly with all cusps/corners at k*omega and k*omega +- 1.
+ * Both P_2 = p * p and Q_2 = q * q_tilde (autocorrelation of q(t) = sin(pi t), q_tilde(t) = q(-t))
+ * are real, even, supported on [-1, 1], continuous on [0, 1], and C^infinity on (0, 1), with
+ * integer S_sub aligning every box endpoint strictly with all cusps/corners at k*omega and
+ * k*omega +- 1.
  */
 
 #include <stdint.h>
@@ -30,9 +31,9 @@
 #include <stdbool.h>
 
 #ifdef _WIN32
-#define AUDIT_EXPORT __declspec(dllexport)
+#define EXPORT_API __declspec(dllexport)
 #else
-#define AUDIT_EXPORT __attribute__((visibility("default")))
+#define EXPORT_API __attribute__((visibility("default")))
 #endif
 
 typedef struct {
@@ -102,7 +103,7 @@ static inline void quad_cos_bounds(
  *   P(theta) = c_0 + 2 * sum_{k=1}^K c_k cos(k * theta),  c_k = coef_int[k] / B_SCALE.
  *   Supports limit_mult = 0 (for C <= 0) as well as limit_mult = 1, 2, 4 (for B <= 1, 2, 4).
  */
-AUDIT_EXPORT
+EXPORT_API
 int fourier_audit_B_int128_chunk(
     int64_t m_begin,
     int64_t m_end,
@@ -119,7 +120,10 @@ int fourier_audit_B_int128_chunk(
     const int64_t *cos_hi,
     FourierAuditResult *res_out
 ) {
-    if (m_begin < 0 || N_th <= 0 || K < 0 || limit_mult < 0 || B_SCALE <= 0 || Q_SCALE <= 0 || R_SCALE <= 0 || r_hi_int < 0 || rem2_hi_int < 0 || !b_int || !cos_lo || !cos_hi || !res_out) {
+    if (m_begin < 0 || N_th <= 0 || K < 0 || limit_mult < 0 ||
+        B_SCALE <= 0 || Q_SCALE <= 0 || R_SCALE <= 0 ||
+        r_hi_int < 0 || rem2_hi_int < 0 ||
+        b_int == NULL || cos_lo == NULL || cos_hi == NULL || res_out == NULL) {
         return -1;
     }
     if (m_begin >= m_end) {
@@ -364,7 +368,7 @@ static inline void eval_delta_2env_jet_int128(
  * KERNEL 2: ZERO-FLOAT __int128 VERIFIER FOR SCALAR TWO-ENVELOPE Delta(alpha) >= 0
  *           ON [0, A_max - omega].
  */
-AUDIT_EXPORT
+EXPORT_API
 int fourier_audit_Delta_2env_int128_chunk(
     int64_t m_begin,
     int64_t m_end,
@@ -387,7 +391,11 @@ int fourier_audit_Delta_2env_int128_chunk(
     const int64_t *q2pp_hi,
     FourierAuditResult *res_out
 ) {
-    if (m_begin < 0 || N_div <= 0 || S_sub <= 0 || K < 1 || B_SCALE <= 0 || P_SCALE <= 0 || !b_int || !c_int || !p2_lo || !p2_hi || !p2p_lo || !p2p_hi || !p2pp_hi || !q2_lo || !q2_hi || !q2p_lo || !q2p_hi || !q2pp_hi || !res_out) {
+    if (m_begin < 0 || N_div <= 0 || S_sub <= 0 || K < 1 || B_SCALE <= 0 || P_SCALE <= 0 ||
+        b_int == NULL || c_int == NULL ||
+        p2_lo == NULL || p2_hi == NULL || p2p_lo == NULL || p2p_hi == NULL || p2pp_hi == NULL ||
+        q2_lo == NULL || q2_hi == NULL || q2p_lo == NULL || q2p_hi == NULL || q2pp_hi == NULL ||
+        res_out == NULL) {
         return -1;
     }
     if (m_begin >= m_end) {
@@ -450,7 +458,7 @@ int fourier_audit_Delta_2env_int128_chunk(
  *   Uses wrapping-free 2-endpoint affine Taylor expansion + Gershgorin 2nd-order
  *   remainder E_2 + concavity of lambda_min + Sylvester's criterion.
  */
-AUDIT_EXPORT
+EXPORT_API
 int fourier_audit_Delta2x2_2env_int128_chunk(
     int64_t m_begin,
     int64_t m_end,
@@ -477,7 +485,12 @@ int fourier_audit_Delta2x2_2env_int128_chunk(
     const int64_t *q2pp_hi,
     Matrix2x2AuditResult *res_out
 ) {
-    if (m_begin < 0 || N_div <= 0 || S_sub <= 0 || K < 1 || B_SCALE <= 0 || P_SCALE <= 0 || !b11_int || !b12_int || !b22_int || !c11_int || !c12_int || !c22_int || !p2_lo || !p2_hi || !p2p_lo || !p2p_hi || !p2pp_hi || !q2_lo || !q2_hi || !q2p_lo || !q2p_hi || !q2pp_hi || !res_out) {
+    if (m_begin < 0 || N_div <= 0 || S_sub <= 0 || K < 1 || B_SCALE <= 0 || P_SCALE <= 0 ||
+        b11_int == NULL || b12_int == NULL || b22_int == NULL ||
+        c11_int == NULL || c12_int == NULL || c22_int == NULL ||
+        p2_lo == NULL || p2_hi == NULL || p2p_lo == NULL || p2p_hi == NULL || p2pp_hi == NULL ||
+        q2_lo == NULL || q2_hi == NULL || q2p_lo == NULL || q2p_hi == NULL || q2pp_hi == NULL ||
+        res_out == NULL) {
         return -1;
     }
     if (m_begin >= m_end) {

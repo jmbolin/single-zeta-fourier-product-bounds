@@ -1,15 +1,15 @@
 {
   "track": "Track 12B \u2014 Two-Envelope All-R Fourier Product-Ansatz Breakthrough (q(t) = sin(pi t))",
   "verdict": "BOTH TRACK 12 WORLD RECORDS SHATTERED \u2014 TWO-ENVELOPE PURE 256-BIT ARB + __int128 C + GEVREY-2 C^INFINITY TAPER VERIFIED",
-  "compiler_toolchain": "Clang 23.1.0 (x86_64-w64-windows-gnu) -O3 -Wall -Wextra -shared",
+  "compiler_toolchain": "Portable C11 (Clang 23.1.0 / GCC) -O3 -Wall -Wextra -Werror -shared",
   "arb_precision_bits": 256,
   "compiled_engine": {
     "source": "src/fourier_audit_t12b.c",
-    "src_sha256": "9b16c2e772d57b96acc145fbbaa06b01d5b35af879b2676263bf15df4ac30a3c",
+    "src_sha256": "3b09459c618132e7d587533497e64ab208a3f24668794593caa8c1e4a0cdcccf",
     "historical_track12b_src_sha256": "15c8ac59bac039fa582b65ff5e73d61cd23201f121d54cb7c7a12661f052944b",
     "historical_track12b_windows_dll_sha256": "f7e37a2f595e1e6a8efb4783d7b13ab7fdb33ac22128f5984aec3bfd7d9d09a8",
-    "compiler_flags_portable": "-O3 -Wall -Wextra -shared",
-    "hardening": "v2.0.0: portable AUDIT_EXPORT macro (#ifdef _WIN32), r_hi_int < 0, m_begin < 0, and NULL pointer guards across all 3 kernels; zero change to mathematical logic"
+    "compiler_flags_portable": "-O3 -Wall -Wextra -Werror -shared",
+    "hardening": "v2.0.0: portable EXPORT_API macro (#ifdef _WIN32), r_hi_int < 0, m_begin < 0, m_begin >= m_end, and NULL pointer guards across all 3 kernels; zero change to mathematical verification logic"
   },
   "target1_simple_online": {
     "mode": "simple_2env",
@@ -848,7 +848,8 @@
     "certified_rational_num": 33693909,
     "certified_rational_den": 50000000,
     "certified_pct_str": "67.38781800%",
-    "raw_arb_lower_pct_str": "67.3878201275"
+    "raw_arb_lower_pct_str": "67.3878201275%",
+    "arb_tables_sha256_advisory_note": "Advisory reference digest; FLINT 30-bit mag_t ball-radius rounding may differ by a few ULPs across platforms while strict Arb enclosure containment is always enforced."
   },
   "target2_distinct_zeros": {
     "mode": "distinct_2env_matrix2x2",
@@ -2372,7 +2373,8 @@
     "certified_rational_num": 21001117,
     "certified_rational_den": 25000000,
     "certified_pct_str": "84.00446800%",
-    "raw_arb_lower_pct_str": "84.0044701414"
+    "raw_arb_lower_pct_str": "84.0044701414%",
+    "arb_tables_sha256_advisory_note": "Advisory reference digest; FLINT 30-bit mag_t ball-radius rounding may differ by a few ULPs across platforms while strict Arb enclosure containment is always enforced."
   },
   "adversarial_direct_sum_sanity": {
     "target1_n_sequences": 12,

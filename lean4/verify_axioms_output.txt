@@ -1,18 +1,24 @@
-@Track13.psi_tau_zero : ∀ {tau : ℝ}, 0 ≤ tau → Track13.psi_tau tau 0 = 0
-@Track13.psi_tau_nonneg : ∀ {tau : ℝ}, 0 ≤ tau → ∀ (x : ℝ), 0 ≤ Track13.psi_tau tau x
-Track13.psi_tau_ge_linear : ∀ (tau x : ℝ), 2 * tau * x - tau ^ 2 ≤ Track13.psi_tau tau x
-Track13.psi_tau_convex_ineq : ∀ (tau x y t : ℝ),
+@Track13B.psi_tau_eq_sq : ∀ {tau x : ℝ}, x ≤ tau → Track13B.psi_tau tau x = x ^ 2
+@Track13B.psi_tau_eq_linear : ∀ {tau x : ℝ}, tau ≤ x → Track13B.psi_tau tau x = 2 * tau * x - tau ^ 2
+@Track13B.psi_tau_zero : ∀ {tau : ℝ}, 0 ≤ tau → Track13B.psi_tau tau 0 = 0
+@Track13B.psi_tau_nonneg : ∀ {tau : ℝ}, 0 ≤ tau → ∀ (x : ℝ), 0 ≤ Track13B.psi_tau tau x
+Track13B.psi_tau_ge_linear : ∀ (tau x : ℝ), 2 * tau * x - tau ^ 2 ≤ Track13B.psi_tau tau x
+Track13B.psi_tau_le_sq : ∀ (tau x : ℝ), Track13B.psi_tau tau x ≤ x ^ 2
+@Track13B.psi_tau_mono : ∀ {tau x y : ℝ}, 0 ≤ tau → 0 ≤ x → x ≤ y → Track13B.psi_tau tau x ≤ Track13B.psi_tau tau y
+Track13B.psi_tau_convex_ineq : ∀ (tau x y t : ℝ),
   0 ≤ t →
-    t ≤ 1 → Track13.psi_tau tau ((1 - t) * x + t * y) ≤ (1 - t) * Track13.psi_tau tau x + t * Track13.psi_tau tau y
-Track13.psi_tau_convexOn : ∀ (tau : ℝ), ConvexOn ℝ Set.univ (Track13.psi_tau tau)
-Track13.huber_two_sector_pos : ∀ (tau a b : ℝ),
-  0 ≤ a → 0 < b → Track13.psi_tau tau a + 2 * tau * b - tau ^ 2 ≤ (a + b) ^ 2
-Track13.huber_two_sector_nonpos : ∀ (tau a b : ℝ), b ≤ 0 → Track13.psi_tau tau a + 2 * tau * b ≤ (a + b) ^ 2
-@Track13.huber_two_sector_finset_sum : ∀ {ι : Type u_1} [DecidableEq ι] (s : Finset ι) (tau : ℝ) (a b : ι → ℝ),
+    t ≤ 1 → Track13B.psi_tau tau ((1 - t) * x + t * y) ≤ (1 - t) * Track13B.psi_tau tau x + t * Track13B.psi_tau tau y
+Track13B.psi_tau_convexOn : ∀ (tau : ℝ), ConvexOn ℝ Set.univ (Track13B.psi_tau tau)
+Track13B.huber_two_sector_nonneg : ∀ (tau a b : ℝ),
+  0 ≤ a → 0 ≤ b → Track13B.psi_tau tau a + 2 * tau * b - tau ^ 2 ≤ (a + b) ^ 2
+Track13B.huber_two_sector_pos : ∀ (tau a b : ℝ),
+  0 ≤ a → 0 < b → Track13B.psi_tau tau a + 2 * tau * b - tau ^ 2 ≤ (a + b) ^ 2
+Track13B.huber_two_sector_nonpos : ∀ (tau a b : ℝ), b ≤ 0 → Track13B.psi_tau tau a + 2 * tau * b ≤ (a + b) ^ 2
+@Track13B.huber_two_sector_finset_sum : ∀ {ι : Type u_1} [DecidableEq ι] (s : Finset ι) (tau : ℝ) (a b : ι → ℝ),
   (∀ i ∈ s, 0 ≤ a i) →
-    ∑ i ∈ s, Track13.psi_tau tau (a i) + 2 * tau * ∑ i ∈ s, b i - ↑{i ∈ s | 0 < b i}.card * tau ^ 2 ≤
+    ∑ i ∈ s, Track13B.psi_tau tau (a i) + 2 * tau * ∑ i ∈ s, b i - ↑{i ∈ s | 0 < b i}.card * tau ^ 2 ≤
       ∑ i ∈ s, (a i + b i) ^ 2
-@Track13.huber_two_sector_matrix_trace : ∀ {n : ℕ} (tau r2 tr_psi : ℝ)
+@Track13B.huber_two_sector_matrix_trace : ∀ {n : ℕ} (tau r2 tr_psi : ℝ)
   (A1 A1_clip P_pos A2 A2_pos A2_neg Q2 : Matrix (Fin n) (Fin n) ℝ),
   A1 = A1_clip + P_pos →
     A2 = A2_pos - A2_neg →
@@ -25,224 +31,47 @@ Track13.huber_two_sector_nonpos : ∀ (tau a b : ℝ), b ≤ 0 → Track13.psi_t
                   0 ≤ (A1 * A2_pos).trace →
                     (A1_clip * A2_neg).trace ≤ tau * A2_neg.trace →
                       tr_psi + 2 * tau * A2.trace - r2 * tau ^ 2 ≤ ((A1 + A2) * (A1 + A2)).trace
-'Track13.psi_tau_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.psi_tau_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.psi_tau_ge_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.psi_tau_convex_ineq' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.psi_tau_convexOn' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.huber_two_sector_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.huber_two_sector_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.huber_two_sector_finset_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.huber_two_sector_matrix_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Track13.scalar_minorant : ∀ {p2 B : ℝ}, 0 ≤ p2 → B ≤ 1 → p2 * B ≤ p2
-@Track13.matrix2x2_minorant : ∀ {p2 B11 B12 B22 : ℝ} {m1 m2 : ℕ},
-  0 ≤ p2 →
-    B11 ≤ 1 →
-      B12 ≤ 2 → B22 ≤ 4 → m1 = 1 ∨ m1 = 2 → m2 = 1 ∨ m2 = 2 → p2 * Track13.B_mat B11 B12 B22 m1 m2 ≤ ↑m1 * ↑m2 * p2
-@Track13.sylvester_2x2_psd : ∀ {d11 d12 d22 : ℝ},
-  0 ≤ d11 → 0 ≤ d22 → d12 ^ 2 ≤ d11 * d22 → ∀ (x1 x2 : ℝ), 0 ≤ Track13.quad2 d11 d12 d22 x1 x2
-@Track13.sylvester_2x2_pd : ∀ {d11 d12 d22 : ℝ},
-  0 < d11 → 0 < d22 → d12 ^ 2 < d11 * d22 → ∀ {x1 x2 : ℝ}, x1 ≠ 0 ∨ x2 ≠ 0 → 0 < Track13.quad2 d11 d12 d22 x1 x2
-@Track13.sylvester_2x2_complex_psd : ∀ {d11 d12 d22 : ℝ},
-  0 ≤ d11 →
-    0 ≤ d22 →
-      d12 ^ 2 ≤ d11 * d22 →
-        ∀ (x1 y1 x2 y2 : ℝ), 0 ≤ d11 * (x1 ^ 2 + y1 ^ 2) + 2 * d12 * (x1 * x2 + y1 * y2) + d22 * (x2 ^ 2 + y2 ^ 2)
-@Track13.sylvester_2x2_det_over_trace : ∀ {d11 d12 d22 tr_hi : ℝ},
-  0 < d11 →
-    0 < d22 →
-      0 < d11 * d22 - d12 ^ 2 →
-        d11 + d22 ≤ tr_hi →
-          ∀ (x1 x2 : ℝ), (d11 * d22 - d12 ^ 2) / tr_hi * (x1 ^ 2 + x2 ^ 2) ≤ Track13.quad2 d11 d12 d22 x1 x2
-@Track13.gershgorin_2x2_bound : ∀ {e11 e12 e22 err : ℝ},
-  |e11| + |e12| ≤ err → |e22| + |e12| ≤ err → ∀ (x1 x2 : ℝ), -err * (x1 ^ 2 + x2 ^ 2) ≤ Track13.quad2 e11 e12 e22 x1 x2
-@Track13.affine_gershgorin_2x2_lower_bound : ∀ {a11 a12 a22 b11 b12 b22 e11 e12 e22 lam0 err t : ℝ},
-  0 ≤ t →
-    t ≤ 1 →
-      (∀ (x1 x2 : ℝ), lam0 * (x1 ^ 2 + x2 ^ 2) ≤ Track13.quad2 a11 a12 a22 x1 x2) →
-        (∀ (x1 x2 : ℝ), lam0 * (x1 ^ 2 + x2 ^ 2) ≤ Track13.quad2 b11 b12 b22 x1 x2) →
-          |e11| + |e12| ≤ err →
-            |e22| + |e12| ≤ err →
-              ∀ (x1 x2 : ℝ),
-                (lam0 - err) * (x1 ^ 2 + x2 ^ 2) ≤
-                  Track13.quad2 ((1 - t) * a11 + t * b11 + e11) ((1 - t) * a12 + t * b12 + e12)
-                    ((1 - t) * a22 + t * b22 + e22) x1 x2
-@Track13.affine_gershgorin_2x2_shifted : ∀ {a11 a12 a22 b11 b12 b22 e11 e12 e22 lam_lo err t : ℝ},
-  0 ≤ t →
-    t ≤ 1 →
-      (∀ (x1 x2 : ℝ), lam_lo * (x1 ^ 2 + x2 ^ 2) ≤ Track13.quad2 (a11 - err) a12 (a22 - err) x1 x2) →
-        (∀ (x1 x2 : ℝ), lam_lo * (x1 ^ 2 + x2 ^ 2) ≤ Track13.quad2 (b11 - err) b12 (b22 - err) x1 x2) →
-          |e11| + |e12| ≤ err →
-            |e22| + |e12| ≤ err →
-              ∀ (x1 x2 : ℝ),
-                lam_lo * (x1 ^ 2 + x2 ^ 2) ≤
-                  Track13.quad2 ((1 - t) * a11 + t * b11 + e11) ((1 - t) * a12 + t * b12 + e12)
-                    ((1 - t) * a22 + t * b22 + e22) x1 x2
-@Track13.terminal_tail_2x2_psd : ∀ {P2 b11 b22 : ℝ},
-  0 ≤ P2 → 0 < b11 → 0 < b22 → ∀ (x1 y1 x2 y2 : ℝ), 0 ≤ P2 * b11 * (x1 ^ 2 + y1 ^ 2) + P2 * b22 * (x2 ^ 2 + y2 ^ 2)
-@Track13.scalar_product_ansatz_step : ∀ {ι : Type u_1} [inst : DecidableEq ι] (S : Finset ι) (phat2 B : ι → ι → ℝ)
-  (rho D0 g0 N E_bdry : ℝ),
-  (∀ i ∈ S, ∀ j ∈ S, 0 ≤ phat2 i j) →
-    (∀ i ∈ S, ∀ j ∈ S, i ≠ j → B i j ≤ 1) →
-      (∀ i ∈ S, phat2 i i * B i i = g0) →
-        0 ≤ ∑ i ∈ S, ∑ j ∈ S, phat2 i j * B i j - 2 * rho * D0 * ↑S.card + rho ^ 2 * D0 * N + E_bdry →
-          (2 * rho * D0 - g0) * ↑S.card - E_bdry ≤ ∑ i ∈ S, ∑ j ∈ S.erase i, phat2 i j + rho ^ 2 * D0 * N
-@Track13.matrix2x2_product_ansatz_step : ∀ {ι : Type u_1} [inst : DecidableEq ι] (S : Finset ι) (m : ι → ℕ)
-  (phat2 B11 B12 B22 : ι → ι → ℝ) (rho1 rho2 D11 D12 D22 G11_0 G22_0 N E_bdry : ℝ),
-  (∀ i ∈ S, m i = 1 ∨ m i = 2) →
-    (∀ i ∈ S, ∀ j ∈ S, 0 ≤ phat2 i j) →
-      (∀ i ∈ S, ∀ j ∈ S, i ≠ j → B11 i j ≤ 1) →
-        (∀ i ∈ S, ∀ j ∈ S, i ≠ j → B12 i j ≤ 2) →
-          (∀ i ∈ S, ∀ j ∈ S, i ≠ j → B22 i j ≤ 4) →
-            (∀ i ∈ S, m i = 1 → phat2 i i * B11 i i = G11_0) →
-              (∀ i ∈ S, m i = 2 → phat2 i i * B22 i i = G22_0) →
-                0 ≤
-                    ∑ i ∈ S, ∑ j ∈ S, phat2 i j * Track13.B_mat (B11 i j) (B12 i j) (B22 i j) (m i) (m j) -
-                            2 * (rho1 * D11 + rho2 * D12) * ↑{i ∈ S | m i = 1}.card -
-                          2 * (rho1 * D12 + rho2 * D22) * ↑{i ∈ S | m i = 2}.card +
-                        (rho1 ^ 2 * D11 + 2 * rho1 * rho2 * D12 + rho2 ^ 2 * D22) * N +
-                      E_bdry →
-                  (2 * (rho1 * D11 + rho2 * D12) - G11_0) * ↑{i ∈ S | m i = 1}.card +
-                        (2 * (rho1 * D12 + rho2 * D22) - G22_0) * ↑{i ∈ S | m i = 2}.card -
-                      E_bdry ≤
-                    ∑ i ∈ S, ∑ j ∈ S.erase i, ↑(m i) * ↑(m j) * phat2 i j +
-                      (rho1 ^ 2 * D11 + 2 * rho1 * rho2 * D12 + rho2 ^ 2 * D22) * N
-@Track13.optimal_rho_target2 : ∀ {D11 D12 D22 G11 G22 d rho1 rho2 : ℝ},
-  0 ≤ D11 →
-    0 ≤ D22 →
-      D12 ^ 2 ≤ D11 * D22 →
-        (2 * d - 1) * (2 * (rho1 * D11 + rho2 * D12) - G11) + (1 - d) * (2 * (rho1 * D12 + rho2 * D22) - G22) -
-            (rho1 ^ 2 * D11 + 2 * rho1 * rho2 * D12 + rho2 ^ 2 * D22) ≤
-          (2 * d - 1) * (2 * ((2 * d - 1) * D11 + (1 - d) * D12) - G11) +
-              (1 - d) * (2 * ((2 * d - 1) * D12 + (1 - d) * D22) - G22) -
-            ((2 * d - 1) ^ 2 * D11 + 2 * (2 * d - 1) * (1 - d) * D12 + (1 - d) ^ 2 * D22)
-'Track13.scalar_minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.matrix2x2_minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.sylvester_2x2_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.sylvester_2x2_pd' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.sylvester_2x2_complex_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.sylvester_2x2_det_over_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.gershgorin_2x2_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.affine_gershgorin_2x2_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.affine_gershgorin_2x2_shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.terminal_tail_2x2_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.scalar_product_ansatz_step' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.matrix2x2_product_ansatz_step' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.optimal_rho_target2' depends on axioms: [propext, Classical.choice, Quot.sound]
-Track13.cluster_pair_density_nat : ∀ (s : ℕ), 2 ≤ s → s ≤ 3 * (s / 2)
-Track13.cluster_pair_density_real : ∀ (s : ℕ), 2 ≤ s → 1 / 3 ≤ ↑(s / 2) / ↑s
-@Track13.close_pair_11_surplus : ∀ {tau r : ℝ},
-  2 ≤ tau → |r| ≤ 1 → Track13.psi_tau tau (1 + |r|) + Track13.psi_tau tau (1 - |r|) - (1 ^ 2 + 1 ^ 2) = 2 * r ^ 2
-@Track13.close_pair_12_surplus : ∀ {tau r : ℝ},
-  3 ≤ tau →
-    |r| ≤ 1 →
-      Track13.psi_tau tau ((3 + √(1 + 8 * r ^ 2)) / 2) + Track13.psi_tau tau ((3 - √(1 + 8 * r ^ 2)) / 2) -
-          (1 ^ 2 + 2 ^ 2) =
-        4 * r ^ 2
-@Track13.close_pair_12_surplus_ge : ∀ {tau r : ℝ},
-  3 ≤ tau →
-    |r| ≤ 1 →
-      2 * r ^ 2 ≤
-        Track13.psi_tau tau ((3 + √(1 + 8 * r ^ 2)) / 2) + Track13.psi_tau tau ((3 - √(1 + 8 * r ^ 2)) / 2) -
-          (1 ^ 2 + 2 ^ 2)
-@Track13.close_pair_22_surplus_unclipped : ∀ {tau r : ℝ},
-  2 ≤ tau →
-    2 + 2 * |r| ≤ tau →
-      Track13.psi_tau tau (2 + 2 * |r|) + Track13.psi_tau tau (2 - 2 * |r|) - (2 ^ 2 + 2 ^ 2) = 8 * r ^ 2
-@Track13.close_pair_22_surplus_clipped_exact : ∀ {tau r : ℝ},
-  2 ≤ tau →
-    tau < 2 + 2 * |r| →
-      2 * (tau - 2) ^ 2 ≤ Track13.psi_tau tau (2 + 2 * |r|) + Track13.psi_tau tau (2 - 2 * |r|) - (2 ^ 2 + 2 ^ 2)
-@Track13.close_pair_22_clipped_tau33 : ∀ {r : ℝ},
-  33 / 10 < 2 + 2 * |r| →
-    169 / 50 ≤ Track13.psi_tau (33 / 10) (2 + 2 * |r|) + Track13.psi_tau (33 / 10) (2 - 2 * |r|) - (2 ^ 2 + 2 ^ 2)
-@Track13.close_pair_22_surplus_ge : ∀ {tau r : ℝ},
-  3 ≤ tau →
-    |r| ≤ 1 → 2 * r ^ 2 ≤ Track13.psi_tau tau (2 + 2 * |r|) + Track13.psi_tau tau (2 - 2 * |r|) - (2 ^ 2 + 2 ^ 2)
-@Track13.close_cluster_total_surplus : ∀ {s : ℕ},
-  2 ≤ s → ∀ {r_min : ℝ}, 2 / 3 * r_min ^ 2 * ↑s ≤ ↑(s / 2) * (2 * r_min ^ 2)
-Track13.m3_unclipped_surplus : Track13.psi_tau (33 / 10) 3 - (3 * 3 - 2) = 2
-Track13.higher_multiplicity_surplus_exact : ∀ (m : ℕ),
-  191 / 100 + 36 / 10 * (↑m - 3) ≤ Track13.psi_tau (33 / 10) ↑m - (3 * ↑m - 2)
-@Track13.higher_multiplicity_elimination : ∀ {c1 beta : ℝ},
-  c1 + 2 * beta ≤ 191 / 100 →
-    beta ≤ 36 / 10 → ∀ (m : ℕ), 3 ≤ m → c1 + beta * (↑m - 1) ≤ Track13.psi_tau (33 / 10) ↑m - (3 * ↑m - 2)
-@Track13.offline_zero_surplus_exact : ∀ {T_off D_off r_off : ℝ},
-  2 * r_off ≤ D_off →
-    31 / 200 * D_off + 18 / 5 * (T_off - D_off) ≤
-      2 * (33 / 10) * T_off - r_off * (33 / 10) ^ 2 - (3 * T_off - 2 * D_off)
-@Track13.offline_zero_elimination : ∀ {c1 beta T_off D_off r_off : ℝ},
-  c1 ≤ 31 / 200 →
-    beta ≤ 18 / 5 →
-      0 ≤ D_off →
-        D_off ≤ T_off →
-          2 * r_off ≤ D_off →
-            c1 * D_off + beta * (T_off - D_off) ≤
-              2 * (33 / 10) * T_off - r_off * (33 / 10) ^ 2 - (3 * T_off - 2 * D_off)
-'Track13.cluster_pair_density_nat' depends on axioms: [propext, Quot.sound]
-'Track13.cluster_pair_density_real' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.close_pair_11_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.close_pair_12_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.close_pair_12_surplus_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.close_pair_22_surplus_unclipped' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.close_pair_22_surplus_clipped_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.close_pair_22_clipped_tau33' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.close_pair_22_surplus_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.close_cluster_total_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.m3_unclipped_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.higher_multiplicity_surplus_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.higher_multiplicity_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.offline_zero_surplus_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.offline_zero_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
-Track13.target1_beats_knausgaard : 3369191 / 5000000 > 1669159 / 2478195
-Track13.target1_beats_track11 : 3369191 / 5000000 > 67374093 / 100000000
-Track13.target2_beats_knausgaard : 1312267 / 1562500 > 1645064 / 1960733
-Track13.target2_beats_track11 : 1312267 / 1562500 > 20977539 / 25000000
-Track13.t1_large_sieve_check : Track13.t1_C_LS_up ≤ Track13.t1_tau
-Track13.t1_side_conditions_check : Track13.t1_c1_hi ≤ 2 / 3 * Track13.t1_r_min_lo ^ 2 ∧ Track13.t1_c1_hi < 1
-Track13.t1_rational_certificate_bound : 3369191 / 5000000 ≤
-  (2 - Track13.t1_J1_up - Track13.t1_lam_up) / (1 - Track13.t1_c1_lo)
-Track13.t2_large_sieve_check : 2 * Track13.t2_C_LS_up ≤ Track13.t2_tau
-Track13.t2_side_conditions_check : 0 ≤ Track13.t2_beta_lo ∧
-  Track13.t2_c2_hi ≤ 2 / 3 * Track13.t2_r_min_lo ^ 2 ∧
-    Track13.t2_c1_hi + 2 * Track13.t2_beta_hi ≤ 191 / 100 ∧
-      Track13.t2_beta_hi ≤ 36 / 10 ∧
-        Track13.t2_c1_hi ≤ 31 / 200 ∧ Track13.t2_beta_hi ≤ 18 / 5 ∧ 0 < 2 - Track13.t2_c1_hi + Track13.t2_beta_lo
-Track13.t2_rational_certificate_bound : 1312267 / 1562500 ≤
-  (3 - Track13.t2_J1_up - Track13.t2_lam_up + Track13.t2_beta_lo) / (2 - Track13.t2_c1_lo + Track13.t2_beta_lo)
-Track13.target1_simple_online_window_bound : ∀ (H : Track13.Target1WindowHypotheses),
-  3369191 / 5000000 - H.eps_err / ((1 - (2 * ↑Track13.t1_rho * H.Delta0 - ↑Track13.t1_g0)) * H.N) ≤
-    (H.N_S + H.N_cl) / H.N
-Track13.target1_simple_online_record : ∀ (H : Track13.Target1WindowHypotheses),
-  H.eps_err ≤ 0 → 3369191 / 5000000 ≤ (H.N_S + H.N_cl) / H.N
-Track13.target2_distinct_zeros_window_bound : ∀ (H : Track13.Target2WindowHypotheses),
-  1312267 / 1562500 -
-      H.eps_err /
-        ((2 - (2 * (↑Track13.t2_rho1 * H.D11_0 + ↑Track13.t2_rho2 * H.D12_0) - ↑Track13.t2_G11_0) +
-            (2 * (↑Track13.t2_rho1 * H.D12_0 + ↑Track13.t2_rho2 * H.D22_0) - ↑Track13.t2_G22_0 -
-              (2 * (↑Track13.t2_rho1 * H.D11_0 + ↑Track13.t2_rho2 * H.D12_0) - ↑Track13.t2_G11_0))) *
-          H.N) ≤
-    H.N_dist / H.N
-Track13.target2_distinct_zeros_record : ∀ (H : Track13.Target2WindowHypotheses),
-  H.eps_err ≤ 0 → 1312267 / 1562500 ≤ H.N_dist / H.N
-'Track13.target1_beats_knausgaard' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target1_beats_track11' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_beats_knausgaard' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_beats_track11' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t1_large_sieve_check' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t1_side_conditions_check' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t1_rational_certificate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t2_large_sieve_check' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t2_side_conditions_check' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t2_rational_certificate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target1_simple_online_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target1_simple_online_record' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_distinct_zeros_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_distinct_zeros_record' depends on axioms: [propext, Classical.choice, Quot.sound]
-@Track13.two_envelope_scalar_minorant : ∀ {p2 q2 B C : ℝ}, 0 ≤ p2 → 0 ≤ q2 → B ≤ 1 → C ≤ 0 → p2 * B + q2 * C ≤ p2
-@Track13.two_envelope_matrix2x2_minorant : ∀ {p2 q2 B11 B12 B22 C11 C12 C22 : ℝ} {m1 m2 : ℕ},
-  0 ≤ p2 →
-    0 ≤ q2 →
+'Track13B.psi_tau_eq_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.psi_tau_eq_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.psi_tau_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.psi_tau_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.psi_tau_ge_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.psi_tau_le_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.psi_tau_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.psi_tau_convex_ineq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.psi_tau_convexOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.huber_two_sector_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.huber_two_sector_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.huber_two_sector_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.huber_two_sector_finset_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.huber_two_sector_matrix_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+Track13B.B_mat_symm : ∀ (M11 M12 M22 : ℝ) {m1 m2 : ℕ},
+  m1 = 1 ∨ m1 = 2 → m2 = 1 ∨ m2 = 2 → Track13B.B_mat M11 M12 M22 m1 m2 = Track13B.B_mat M11 M12 M22 m2 m1
+Track13B.two_env_matrix2x2_symm : ∀ (phat2 qhat2 B11 B12 B22 C11 C12 C22 : ℝ) {m1 m2 : ℕ},
+  m1 = 1 ∨ m1 = 2 →
+    m2 = 1 ∨ m2 = 2 →
+      Track13B.two_env_matrix2x2 phat2 qhat2 B11 B12 B22 C11 C12 C22 m1 m2 =
+        Track13B.two_env_matrix2x2 phat2 qhat2 B11 B12 B22 C11 C12 C22 m2 m1
+Track13B.odd_profile_symm_cancel : ∀ (q : ℝ → ℝ), (∀ (t : ℝ), q (-t) = -q t) → q 0 = 0 ∧ ∀ (t : ℝ), q t + q (-t) = 0
+@Track13B.odd_envelope_zero_diagonal_scalar : ∀ {phat2 qhat0 B C : ℝ},
+  qhat0 = 0 → Track13B.two_env_scalar phat2 (qhat0 ^ 2) B C = phat2 * B
+@Track13B.odd_envelope_zero_diagonal_complex : ∀ {phat2 re_q0 im_q0 B C : ℝ},
+  re_q0 = 0 → im_q0 = 0 → Track13B.two_env_scalar phat2 (re_q0 ^ 2 + im_q0 ^ 2) B C = phat2 * B
+@Track13B.odd_envelope_zero_diagonal_matrix2x2 : ∀ {phat2 qhat0 B11 B12 B22 C11 C12 C22 : ℝ},
+  qhat0 = 0 →
+    ∀ (m1 m2 : ℕ),
+      Track13B.two_env_matrix2x2 phat2 (qhat0 ^ 2) B11 B12 B22 C11 C12 C22 m1 m2 =
+        phat2 * Track13B.B_mat B11 B12 B22 m1 m2
+@Track13B.q_aux_universal_decay_small : ∀ {pi_val u : ℝ}, 3 < pi_val → |u| ≤ 1 → 2 / pi_val ≤ 2 / (1 + |u|)
+@Track13B.q_aux_universal_decay_large : ∀ {pi_val u : ℝ},
+  3 < pi_val → 1 ≤ |u| → 4 * |u| / (pi_val * (4 * u ^ 2 - 1)) ≤ 2 / (1 + |u|)
+@Track13B.two_env_entrywise_domination : ∀ {phat2 qhat2 B_ab C_ab a b : ℝ},
+  0 ≤ phat2 → 0 ≤ qhat2 → B_ab ≤ a * b → C_ab ≤ 0 → phat2 * B_ab + qhat2 * C_ab ≤ a * b * phat2
+@Track13B.two_env_scalar_minorant : ∀ {phat2 qhat2 B C : ℝ},
+  0 ≤ phat2 → 0 ≤ qhat2 → B ≤ 1 → C ≤ 0 → Track13B.two_env_scalar phat2 qhat2 B C ≤ phat2
+@Track13B.two_env_matrix2x2_minorant : ∀ {phat2 qhat2 B11 B12 B22 C11 C12 C22 : ℝ} {m1 m2 : ℕ},
+  0 ≤ phat2 →
+    0 ≤ qhat2 →
       B11 ≤ 1 →
         B12 ≤ 2 →
           B22 ≤ 4 →
@@ -251,14 +80,116 @@ Track13.target2_distinct_zeros_record : ∀ (H : Track13.Target2WindowHypotheses
                 C22 ≤ 0 →
                   m1 = 1 ∨ m1 = 2 →
                     m2 = 1 ∨ m2 = 2 →
-                      p2 * Track13.B_mat B11 B12 B22 m1 m2 + q2 * Track13.B_mat C11 C12 C22 m1 m2 ≤ ↑m1 * ↑m2 * p2
-@Track13.two_envelope_terminal_tail_2x2_psd : ∀ {P2 Q2 b11 b22 : ℝ},
+                      Track13B.two_env_matrix2x2 phat2 qhat2 B11 B12 B22 C11 C12 C22 m1 m2 ≤ ↑m1 * ↑m2 * phat2
+Track13B.two_env_C_not_required_nsd_witness : ∃ C11 C12 C22,
+  C11 ≤ 0 ∧
+    C12 ≤ 0 ∧
+      C22 ≤ 0 ∧
+        0 < Track13B.quad2 C11 C12 C22 1 (-1) ∧
+          ∀ (phat2 qhat2 B11 B12 B22 : ℝ) (m1 m2 : ℕ),
+            0 ≤ phat2 →
+              0 ≤ qhat2 →
+                B11 ≤ 1 →
+                  B12 ≤ 2 →
+                    B22 ≤ 4 →
+                      m1 = 1 ∨ m1 = 2 →
+                        m2 = 1 ∨ m2 = 2 →
+                          Track13B.two_env_matrix2x2 phat2 qhat2 B11 B12 B22 C11 C12 C22 m1 m2 ≤ ↑m1 * ↑m2 * phat2
+@Track13B.sylvester_2x2_psd : ∀ {d11 d12 d22 : ℝ},
+  0 ≤ d11 → 0 ≤ d22 → d12 ^ 2 ≤ d11 * d22 → ∀ (x1 x2 : ℝ), 0 ≤ Track13B.quad2 d11 d12 d22 x1 x2
+@Track13B.sylvester_2x2_pd : ∀ {d11 d12 d22 : ℝ},
+  0 < d11 → 0 < d22 → d12 ^ 2 < d11 * d22 → ∀ {x1 x2 : ℝ}, x1 ≠ 0 ∨ x2 ≠ 0 → 0 < Track13B.quad2 d11 d12 d22 x1 x2
+@Track13B.sylvester_2x2_complex_psd : ∀ {d11 d12 d22 : ℝ},
+  0 ≤ d11 →
+    0 ≤ d22 →
+      d12 ^ 2 ≤ d11 * d22 →
+        ∀ (x1 y1 x2 y2 : ℝ), 0 ≤ d11 * (x1 ^ 2 + y1 ^ 2) + 2 * d12 * (x1 * x2 + y1 * y2) + d22 * (x2 ^ 2 + y2 ^ 2)
+@Track13B.two_env_combined_D_pd_via_sylvester : ∀ {Dp11 Dp12 Dp22 Dq11 Dq12 Dq22 : ℝ},
+  0 < Dp11 + Dq11 →
+    0 < Dp22 + Dq22 →
+      (Dp12 + Dq12) ^ 2 < (Dp11 + Dq11) * (Dp22 + Dq22) →
+        ∀ {x1 x2 : ℝ}, x1 ≠ 0 ∨ x2 ≠ 0 → 0 < Track13B.quad2 (Dp11 + Dq11) (Dp12 + Dq12) (Dp22 + Dq22) x1 x2
+@Track13B.sylvester_2x2_det_over_trace : ∀ {d11 d12 d22 tr_hi : ℝ},
+  0 < d11 →
+    0 < d22 →
+      0 < d11 * d22 - d12 ^ 2 →
+        d11 + d22 ≤ tr_hi →
+          ∀ (x1 x2 : ℝ), (d11 * d22 - d12 ^ 2) / tr_hi * (x1 ^ 2 + x2 ^ 2) ≤ Track13B.quad2 d11 d12 d22 x1 x2
+@Track13B.gershgorin_2x2_bound : ∀ {e11 e12 e22 err : ℝ},
+  |e11| + |e12| ≤ err → |e22| + |e12| ≤ err → ∀ (x1 x2 : ℝ), -err * (x1 ^ 2 + x2 ^ 2) ≤ Track13B.quad2 e11 e12 e22 x1 x2
+@Track13B.affine_gershgorin_2x2_lower_bound : ∀ {a11 a12 a22 b11 b12 b22 e11 e12 e22 lam0 err t : ℝ},
+  0 ≤ t →
+    t ≤ 1 →
+      (∀ (x1 x2 : ℝ), lam0 * (x1 ^ 2 + x2 ^ 2) ≤ Track13B.quad2 a11 a12 a22 x1 x2) →
+        (∀ (x1 x2 : ℝ), lam0 * (x1 ^ 2 + x2 ^ 2) ≤ Track13B.quad2 b11 b12 b22 x1 x2) →
+          |e11| + |e12| ≤ err →
+            |e22| + |e12| ≤ err →
+              ∀ (x1 x2 : ℝ),
+                (lam0 - err) * (x1 ^ 2 + x2 ^ 2) ≤
+                  Track13B.quad2 ((1 - t) * a11 + t * b11 + e11) ((1 - t) * a12 + t * b12 + e12)
+                    ((1 - t) * a22 + t * b22 + e22) x1 x2
+@Track13B.affine_gershgorin_2x2_shifted : ∀ {a11 a12 a22 b11 b12 b22 e11 e12 e22 lam_lo err t : ℝ},
+  0 ≤ t →
+    t ≤ 1 →
+      (∀ (x1 x2 : ℝ), lam_lo * (x1 ^ 2 + x2 ^ 2) ≤ Track13B.quad2 (a11 - err) a12 (a22 - err) x1 x2) →
+        (∀ (x1 x2 : ℝ), lam_lo * (x1 ^ 2 + x2 ^ 2) ≤ Track13B.quad2 (b11 - err) b12 (b22 - err) x1 x2) →
+          |e11| + |e12| ≤ err →
+            |e22| + |e12| ≤ err →
+              ∀ (x1 x2 : ℝ),
+                lam_lo * (x1 ^ 2 + x2 ^ 2) ≤
+                  Track13B.quad2 ((1 - t) * a11 + t * b11 + e11) ((1 - t) * a12 + t * b12 + e12)
+                    ((1 - t) * a22 + t * b22 + e22) x1 x2
+@Track13B.terminal_tail_scalar_two_env_nonneg : ∀ {P2 Q2 bK cK : ℝ},
+  0 ≤ P2 → 0 < bK → cK = 0 → P2 * bK + Q2 * cK = P2 * bK ∧ 0 ≤ P2 * bK + Q2 * cK
+@Track13B.terminal_tail_2x2_two_env_psd : ∀ {P2 Q2 b11 b12 b22 c11 c12 c22 : ℝ},
   0 ≤ P2 →
     0 < b11 →
       0 < b22 →
-        ∀ (x1 y1 x2 y2 : ℝ), 0 ≤ (P2 * b11 + Q2 * 0) * (x1 ^ 2 + y1 ^ 2) + (P2 * b22 + Q2 * 0) * (x2 ^ 2 + y2 ^ 2)
-@Track13.two_envelope_scalar_step : ∀ {ι : Type u_1} [inst : DecidableEq ι] (S : Finset ι) (phat2 qhat2 B C : ι → ι → ℝ)
-  (rho D0 g0 N E_bdry : ℝ),
+        b12 = 0 →
+          c11 = 0 →
+            c12 = 0 →
+              c22 = 0 →
+                ∀ (x1 y1 x2 y2 : ℝ),
+                  (P2 * b11 + Q2 * c11) * (x1 ^ 2 + y1 ^ 2) + 2 * (P2 * b12 + Q2 * c12) * (x1 * x2 + y1 * y2) +
+                        (P2 * b22 + Q2 * c22) * (x2 ^ 2 + y2 ^ 2) =
+                      P2 * b11 * (x1 ^ 2 + y1 ^ 2) + P2 * b22 * (x2 ^ 2 + y2 ^ 2) ∧
+                    0 ≤
+                      (P2 * b11 + Q2 * c11) * (x1 ^ 2 + y1 ^ 2) + 2 * (P2 * b12 + Q2 * c12) * (x1 * x2 + y1 * y2) +
+                        (P2 * b22 + Q2 * c22) * (x2 ^ 2 + y2 ^ 2)
+@Track13B.terminal_tail_2x2_two_env_strict_pd : ∀ {P2 Q2 b11 b12 b22 c11 c12 c22 : ℝ},
+  0 < P2 →
+    0 < b11 →
+      0 < b22 →
+        b12 = 0 →
+          c11 = 0 →
+            c12 = 0 →
+              c22 = 0 →
+                ∀ {x1 y1 x2 y2 : ℝ},
+                  x1 ≠ 0 ∨ y1 ≠ 0 ∨ x2 ≠ 0 ∨ y2 ≠ 0 →
+                    0 <
+                      (P2 * b11 + Q2 * c11) * (x1 ^ 2 + y1 ^ 2) + 2 * (P2 * b12 + Q2 * c12) * (x1 * x2 + y1 * y2) +
+                        (P2 * b22 + Q2 * c22) * (x2 ^ 2 + y2 ^ 2)
+@Track13B.gevrey2_scalar_perturbation_independent_of_q : ∀ {Dp Dp_eps Dq lam_min M_B eps_P2 : ℝ},
+  lam_min ≤ Dp + Dq →
+    |Dp_eps - Dp| ≤ M_B * eps_P2 → Dp_eps + Dq - (Dp + Dq) = Dp_eps - Dp ∧ lam_min - M_B * eps_P2 ≤ Dp_eps + Dq
+Track13B.frobenius_2x2_quad_bound : ∀ (e11 e12 e22 x1 x2 : ℝ),
+  -√(e11 ^ 2 + 2 * e12 ^ 2 + e22 ^ 2) * (x1 ^ 2 + x2 ^ 2) ≤ Track13B.quad2 e11 e12 e22 x1 x2
+@Track13B.gevrey2_2x2_weyl_perturbation_independent_of_q : ∀
+  {Dp11 Dp12 Dp22 Dp_eps11 Dp_eps12 Dp_eps22 Dq11 Dq12 Dq22 lam_min M11 M12 M22 eps_P2 : ℝ},
+  0 ≤ M11 →
+    0 ≤ M12 →
+      0 ≤ M22 →
+        0 ≤ eps_P2 →
+          (∀ (x1 x2 : ℝ),
+              lam_min * (x1 ^ 2 + x2 ^ 2) ≤ Track13B.quad2 (Dp11 + Dq11) (Dp12 + Dq12) (Dp22 + Dq22) x1 x2) →
+            |Dp_eps11 - Dp11| ≤ M11 * eps_P2 →
+              |Dp_eps12 - Dp12| ≤ M12 * eps_P2 →
+                |Dp_eps22 - Dp22| ≤ M22 * eps_P2 →
+                  ∀ (x1 x2 : ℝ),
+                    (lam_min - √(M11 ^ 2 + 2 * M12 ^ 2 + M22 ^ 2) * eps_P2) * (x1 ^ 2 + x2 ^ 2) ≤
+                      Track13B.quad2 (Dp_eps11 + Dq11) (Dp_eps12 + Dq12) (Dp_eps22 + Dq22) x1 x2
+@Track13B.two_env_scalar_product_ansatz_step : ∀ {ι : Type u_1} [inst : DecidableEq ι] (S : Finset ι)
+  (phat2 qhat2 B C : ι → ι → ℝ) (rho D0 g0 N E_bdry : ℝ),
   (∀ i ∈ S, ∀ j ∈ S, 0 ≤ phat2 i j) →
     (∀ i ∈ S, ∀ j ∈ S, 0 ≤ qhat2 i j) →
       (∀ i ∈ S, qhat2 i i = 0) →
@@ -266,11 +197,12 @@ Track13.target2_distinct_zeros_record : ∀ (H : Track13.Target2WindowHypotheses
           (∀ i ∈ S, ∀ j ∈ S, i ≠ j → C i j ≤ 0) →
             (∀ i ∈ S, phat2 i i * B i i = g0) →
               0 ≤
-                  ∑ i ∈ S, ∑ j ∈ S, (phat2 i j * B i j + qhat2 i j * C i j) - 2 * rho * D0 * ↑S.card +
+                  ∑ i ∈ S, ∑ j ∈ S, Track13B.two_env_scalar (phat2 i j) (qhat2 i j) (B i j) (C i j) -
+                        2 * rho * D0 * ↑S.card +
                       rho ^ 2 * D0 * N +
                     E_bdry →
                 (2 * rho * D0 - g0) * ↑S.card - E_bdry ≤ ∑ i ∈ S, ∑ j ∈ S.erase i, phat2 i j + rho ^ 2 * D0 * N
-@Track13.two_envelope_matrix2x2_step : ∀ {ι : Type u_1} [inst : DecidableEq ι] (S : Finset ι) (m : ι → ℕ)
+@Track13B.two_env_matrix2x2_product_ansatz_step : ∀ {ι : Type u_1} [inst : DecidableEq ι] (S : Finset ι) (m : ι → ℕ)
   (phat2 qhat2 B11 B12 B22 C11 C12 C22 : ι → ι → ℝ) (rho1 rho2 D11 D12 D22 G11_0 G22_0 N E_bdry : ℝ),
   (∀ i ∈ S, m i = 1 ∨ m i = 2) →
     (∀ i ∈ S, ∀ j ∈ S, 0 ≤ phat2 i j) →
@@ -287,8 +219,8 @@ Track13.target2_distinct_zeros_record : ∀ (H : Track13.Target2WindowHypotheses
                           0 ≤
                               ∑ i ∈ S,
                                         ∑ j ∈ S,
-                                          (phat2 i j * Track13.B_mat (B11 i j) (B12 i j) (B22 i j) (m i) (m j) +
-                                            qhat2 i j * Track13.B_mat (C11 i j) (C12 i j) (C22 i j) (m i) (m j)) -
+                                          Track13B.two_env_matrix2x2 (phat2 i j) (qhat2 i j) (B11 i j) (B12 i j)
+                                            (B22 i j) (C11 i j) (C12 i j) (C22 i j) (m i) (m j) -
                                       2 * (rho1 * D11 + rho2 * D12) * ↑{i ∈ S | m i = 1}.card -
                                     2 * (rho1 * D12 + rho2 * D22) * ↑{i ∈ S | m i = 2}.card +
                                   (rho1 ^ 2 * D11 + 2 * rho1 * rho2 * D12 + rho2 ^ 2 * D22) * N +
@@ -298,55 +230,185 @@ Track13.target2_distinct_zeros_record : ∀ (H : Track13.Target2WindowHypotheses
                                 E_bdry ≤
                               ∑ i ∈ S, ∑ j ∈ S.erase i, ↑(m i) * ↑(m j) * phat2 i j +
                                 (rho1 ^ 2 * D11 + 2 * rho1 * rho2 * D12 + rho2 ^ 2 * D22) * N
-'Track13.two_envelope_scalar_minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.two_envelope_matrix2x2_minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.two_envelope_terminal_tail_2x2_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.two_envelope_scalar_step' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.two_envelope_matrix2x2_step' depends on axioms: [propext, Classical.choice, Quot.sound]
-Track13.target1_2env_beats_knausgaard : 33693909 / 50000000 > 1669159 / 2478195
-Track13.target1_2env_beats_track12 : 33693909 / 50000000 > 3369191 / 5000000
-Track13.target2_2env_beats_knausgaard : 21001117 / 25000000 > 1645064 / 1960733
-Track13.target2_2env_beats_track12 : 21001117 / 25000000 > 1312267 / 1562500
-Track13.target2_2env_breaks_84_percent : 21001117 / 25000000 > 84 / 100
-Track13.t1b_large_sieve_check : Track13.t1b_C_LS_up ≤ Track13.t1b_tau
-Track13.t1b_side_conditions_check : Track13.t1b_c1_hi ≤ 2 / 3 * Track13.t1b_r_min_lo ^ 2 ∧ Track13.t1b_c1_hi < 1
-Track13.t1b_rational_certificate_bound : 33693909 / 50000000 ≤
-  (2 - Track13.t1b_J1_up - Track13.t1b_lam_up) / (1 - Track13.t1b_c1_lo)
-Track13.t2b_large_sieve_check : 2 * Track13.t2b_C_LS_up ≤ Track13.t2b_tau
-Track13.t2b_side_conditions_check : 0 ≤ Track13.t2b_beta_lo ∧
-  Track13.t2b_c2_hi ≤ 2 / 3 * Track13.t2b_r_min_lo ^ 2 ∧
-    Track13.t2b_c1_hi + 2 * Track13.t2b_beta_hi ≤ 191 / 100 ∧
-      Track13.t2b_beta_hi ≤ 36 / 10 ∧
-        Track13.t2b_c1_hi ≤ 31 / 200 ∧ Track13.t2b_beta_hi ≤ 18 / 5 ∧ 0 < 2 - Track13.t2b_c1_hi + Track13.t2b_beta_lo
-Track13.t2b_rational_certificate_bound : 21001117 / 25000000 ≤
-  (3 - Track13.t2b_J1_up - Track13.t2b_lam_up + Track13.t2b_beta_lo) / (2 - Track13.t2b_c1_lo + Track13.t2b_beta_lo)
-Track13.target1_2env_window_bound : ∀ (H : Track13.Target1TwoEnvHypotheses),
-  33693909 / 50000000 - H.eps_err / ((1 - (2 * ↑Track13.t1b_rho * H.Delta0 - ↑Track13.t1b_g0)) * H.N) ≤
+@Track13B.optimal_rho_target2 : ∀ {D11 D12 D22 G11 G22 d rho1 rho2 : ℝ},
+  0 ≤ D11 →
+    0 ≤ D22 →
+      D12 ^ 2 ≤ D11 * D22 →
+        (2 * d - 1) * (2 * (rho1 * D11 + rho2 * D12) - G11) + (1 - d) * (2 * (rho1 * D12 + rho2 * D22) - G22) -
+            (rho1 ^ 2 * D11 + 2 * rho1 * rho2 * D12 + rho2 ^ 2 * D22) ≤
+          (2 * d - 1) * (2 * ((2 * d - 1) * D11 + (1 - d) * D12) - G11) +
+              (1 - d) * (2 * ((2 * d - 1) * D12 + (1 - d) * D22) - G22) -
+            ((2 * d - 1) ^ 2 * D11 + 2 * (2 * d - 1) * (1 - d) * D12 + (1 - d) ^ 2 * D22)
+'Track13B.B_mat_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.two_env_matrix2x2_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.odd_profile_symm_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.odd_envelope_zero_diagonal_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.odd_envelope_zero_diagonal_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.odd_envelope_zero_diagonal_matrix2x2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.q_aux_universal_decay_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.q_aux_universal_decay_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.two_env_entrywise_domination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.two_env_scalar_minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.two_env_matrix2x2_minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.two_env_C_not_required_nsd_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.sylvester_2x2_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.sylvester_2x2_pd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.sylvester_2x2_complex_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.two_env_combined_D_pd_via_sylvester' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.sylvester_2x2_det_over_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.gershgorin_2x2_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.affine_gershgorin_2x2_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.affine_gershgorin_2x2_shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.terminal_tail_scalar_two_env_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.terminal_tail_2x2_two_env_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.terminal_tail_2x2_two_env_strict_pd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.gevrey2_scalar_perturbation_independent_of_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.frobenius_2x2_quad_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.gevrey2_2x2_weyl_perturbation_independent_of_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.two_env_scalar_product_ansatz_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.two_env_matrix2x2_product_ansatz_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.optimal_rho_target2' depends on axioms: [propext, Classical.choice, Quot.sound]
+Track13B.bs_t1_large_sieve_le_two : Track13B.bs_t1_C_LS ≤ 2
+Track13B.bs_t2_two_large_sieve_le_tau : 2 * Track13B.bs_t2_C_LS ≤ 33 / 10
+@Track13B.large_sieve_no_clipping_scalar : ∀ {tau C_LS x : ℝ}, C_LS ≤ tau → x ≤ C_LS → Track13B.psi_tau tau x = x ^ 2
+@Track13B.large_sieve_no_clipping_matrix2x2 : ∀ {tau C_LS x : ℝ},
+  2 * C_LS ≤ tau → x ≤ 2 * C_LS → Track13B.psi_tau tau x = x ^ 2
+Track13B.cluster_pair_density_nat : ∀ (s : ℕ), 2 ≤ s → s ≤ 3 * (s / 2)
+Track13B.cluster_pair_density_real : ∀ (s : ℕ), 2 ≤ s → 1 / 3 ≤ ↑(s / 2) / ↑s
+@Track13B.close_pair_11_surplus : ∀ {tau r : ℝ},
+  2 ≤ tau → |r| ≤ 1 → Track13B.psi_tau tau (1 + |r|) + Track13B.psi_tau tau (1 - |r|) - (1 ^ 2 + 1 ^ 2) = 2 * r ^ 2
+@Track13B.close_pair_12_upper_eig_le_three : ∀ {r : ℝ}, |r| ≤ 1 → (3 + √(1 + 8 * r ^ 2)) / 2 ≤ 3
+@Track13B.close_pair_12_surplus : ∀ {tau r : ℝ},
+  3 ≤ tau →
+    |r| ≤ 1 →
+      Track13B.psi_tau tau ((3 + √(1 + 8 * r ^ 2)) / 2) + Track13B.psi_tau tau ((3 - √(1 + 8 * r ^ 2)) / 2) -
+          (1 ^ 2 + 2 ^ 2) =
+        4 * r ^ 2
+@Track13B.close_pair_12_surplus_ge : ∀ {tau r : ℝ},
+  3 ≤ tau →
+    |r| ≤ 1 →
+      2 * r ^ 2 ≤
+        Track13B.psi_tau tau ((3 + √(1 + 8 * r ^ 2)) / 2) + Track13B.psi_tau tau ((3 - √(1 + 8 * r ^ 2)) / 2) -
+          (1 ^ 2 + 2 ^ 2)
+@Track13B.close_pair_22_surplus_unclipped : ∀ {tau r : ℝ},
+  2 ≤ tau →
+    2 + 2 * |r| ≤ tau →
+      Track13B.psi_tau tau (2 + 2 * |r|) + Track13B.psi_tau tau (2 - 2 * |r|) - (2 ^ 2 + 2 ^ 2) = 8 * r ^ 2
+@Track13B.close_pair_22_surplus_clipped_exact : ∀ {tau r : ℝ},
+  2 ≤ tau →
+    tau < 2 + 2 * |r| →
+      2 * (tau - 2) ^ 2 ≤ Track13B.psi_tau tau (2 + 2 * |r|) + Track13B.psi_tau tau (2 - 2 * |r|) - (2 ^ 2 + 2 ^ 2)
+@Track13B.close_pair_22_clipped_tau33 : ∀ {r : ℝ},
+  33 / 10 < 2 + 2 * |r| →
+    169 / 50 ≤ Track13B.psi_tau (33 / 10) (2 + 2 * |r|) + Track13B.psi_tau (33 / 10) (2 - 2 * |r|) - (2 ^ 2 + 2 ^ 2)
+@Track13B.close_pair_22_surplus_ge : ∀ {tau r : ℝ},
+  3 ≤ tau →
+    |r| ≤ 1 → 2 * r ^ 2 ≤ Track13B.psi_tau tau (2 + 2 * |r|) + Track13B.psi_tau tau (2 - 2 * |r|) - (2 ^ 2 + 2 ^ 2)
+@Track13B.close_cluster_total_surplus : ∀ {s : ℕ},
+  2 ≤ s → ∀ {r_min : ℝ}, 2 / 3 * r_min ^ 2 * ↑s ≤ ↑(s / 2) * (2 * r_min ^ 2)
+Track13B.m3_unclipped_surplus : Track13B.psi_tau (33 / 10) 3 - (3 * 3 - 2) = 2
+Track13B.m3_unclipped_ge_unified : 191 / 100 ≤ Track13B.psi_tau (33 / 10) 3 - (3 * 3 - 2)
+Track13B.higher_multiplicity_surplus_exact : ∀ (m : ℕ),
+  191 / 100 + 36 / 10 * (↑m - 3) ≤ Track13B.psi_tau (33 / 10) ↑m - (3 * ↑m - 2)
+@Track13B.higher_multiplicity_elimination : ∀ {c1 beta : ℝ},
+  c1 + 2 * beta ≤ 191 / 100 →
+    beta ≤ 36 / 10 → ∀ (m : ℕ), 3 ≤ m → c1 + beta * (↑m - 1) ≤ Track13B.psi_tau (33 / 10) ↑m - (3 * ↑m - 2)
+Track13B.target1_higher_mult_elimination : ∀ (m : ℕ), 2 ≤ m → 2 * ↑m ≤ Track13B.psi_tau 2 ↑m
+@Track13B.target1_offline_elimination : ∀ {T_off D_off r_off : ℝ},
+  D_off ≤ T_off → 2 * r_off ≤ D_off → 2 * T_off ≤ 2 * 2 * T_off - r_off * 2 ^ 2
+@Track13B.offline_zero_surplus_exact : ∀ {T_off D_off r_off : ℝ},
+  2 * r_off ≤ D_off →
+    31 / 200 * D_off + 18 / 5 * (T_off - D_off) ≤
+      2 * (33 / 10) * T_off - r_off * (33 / 10) ^ 2 - (3 * T_off - 2 * D_off)
+@Track13B.offline_zero_elimination : ∀ {c1 beta T_off D_off r_off : ℝ},
+  c1 ≤ 31 / 200 →
+    beta ≤ 18 / 5 →
+      0 ≤ D_off →
+        D_off ≤ T_off →
+          2 * r_off ≤ D_off →
+            c1 * D_off + beta * (T_off - D_off) ≤
+              2 * (33 / 10) * T_off - r_off * (33 / 10) ^ 2 - (3 * T_off - 2 * D_off)
+'Track13B.bs_t1_large_sieve_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.bs_t2_two_large_sieve_le_tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.large_sieve_no_clipping_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.large_sieve_no_clipping_matrix2x2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.cluster_pair_density_nat' depends on axioms: [propext, Quot.sound]
+'Track13B.cluster_pair_density_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_pair_11_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_pair_12_upper_eig_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_pair_12_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_pair_12_surplus_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_pair_22_surplus_unclipped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_pair_22_surplus_clipped_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_pair_22_clipped_tau33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_pair_22_surplus_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.close_cluster_total_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.m3_unclipped_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.m3_unclipped_ge_unified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.higher_multiplicity_surplus_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.higher_multiplicity_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.target1_higher_mult_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.target1_offline_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.offline_zero_surplus_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.offline_zero_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+Track13B.target1_beats_track12 : 33693909 / 50000000 > 3369191 / 5000000
+Track13B.target1_beats_knausgaard : 33693909 / 50000000 > 1669159 / 2478195
+Track13B.target1_beats_track11 : 33693909 / 50000000 > 67374093 / 100000000
+Track13B.target2_breaks_84_barrier : 21001117 / 25000000 > 21 / 25
+Track13B.target2_beats_track12 : 21001117 / 25000000 > 1312267 / 1562500
+Track13B.target2_beats_knausgaard : 21001117 / 25000000 > 1645064 / 1960733
+Track13B.target2_beats_track11 : 21001117 / 25000000 > 20977539 / 25000000
+Track13B.t1_large_sieve_check : Track13B.t1_C_LS_up ≤ Track13B.t1_tau
+Track13B.t1_side_conditions_check : Track13B.t1_c1_hi ≤ 2 / 3 * Track13B.t1_r_min_lo ^ 2 ∧ Track13B.t1_c1_hi < 1
+Track13B.t1_rational_certificate_bound : 33693909 / 50000000 ≤
+  (2 - Track13B.t1_J1_up - Track13B.t1_lam_up) / (1 - Track13B.t1_c1_lo)
+Track13B.t2_large_sieve_check : 2 * Track13B.t2_C_LS_up ≤ Track13B.t2_tau
+Track13B.t2_side_conditions_check : 0 ≤ Track13B.t2_beta_lo ∧
+  Track13B.t2_c2_hi ≤ 2 / 3 * Track13B.t2_r_min_lo ^ 2 ∧
+    Track13B.t2_c1_hi + 2 * Track13B.t2_beta_hi ≤ 191 / 100 ∧
+      Track13B.t2_beta_hi ≤ 36 / 10 ∧
+        Track13B.t2_c1_hi ≤ 31 / 200 ∧ Track13B.t2_beta_hi ≤ 18 / 5 ∧ 0 < 2 - Track13B.t2_c1_hi + Track13B.t2_beta_lo
+Track13B.t2_rational_certificate_bound : 21001117 / 25000000 ≤
+  (3 - Track13B.t2_J1_up - Track13B.t2_lam_up + Track13B.t2_beta_lo) / (2 - Track13B.t2_c1_lo + Track13B.t2_beta_lo)
+Track13B.track12b_target1_simple_online_window_bound : ∀ (H : Track13B.Target1TwoEnvelopeHypotheses),
+  33693909 / 50000000 - H.eps_err / ((1 - (2 * ↑Track13B.t1_rho * H.Delta0 - ↑Track13B.t1_g0)) * H.N) ≤
     (H.N_S + H.N_cl) / H.N
-Track13.target1_2env_record : ∀ (H : Track13.Target1TwoEnvHypotheses),
+Track13B.track12b_target1_simple_online_ge_67_387818 : ∀ (H : Track13B.Target1TwoEnvelopeHypotheses),
   H.eps_err ≤ 0 → 33693909 / 50000000 ≤ (H.N_S + H.N_cl) / H.N
-Track13.target2_2env_window_bound : ∀ (H : Track13.Target2TwoEnvHypotheses),
+Track13B.track12b_target1_strictly_beats_track12_and_knausgaard : ∀ (H : Track13B.Target1TwoEnvelopeHypotheses),
+  H.eps_err ≤ 0 → 3369191 / 5000000 < (H.N_S + H.N_cl) / H.N ∧ 1669159 / 2478195 < (H.N_S + H.N_cl) / H.N
+Track13B.track12b_target2_distinct_window_bound : ∀ (H : Track13B.Target2TwoEnvelopeHypotheses),
   21001117 / 25000000 -
       H.eps_err /
-        ((2 - (2 * (↑Track13.t2b_rho1 * H.D11_0 + ↑Track13.t2b_rho2 * H.D12_0) - ↑Track13.t2b_G11_0) +
-            (2 * (↑Track13.t2b_rho1 * H.D12_0 + ↑Track13.t2b_rho2 * H.D22_0) - ↑Track13.t2b_G22_0 -
-              (2 * (↑Track13.t2b_rho1 * H.D11_0 + ↑Track13.t2b_rho2 * H.D12_0) - ↑Track13.t2b_G11_0))) *
+        ((2 - (2 * (↑Track13B.t2_rho1 * H.D11_0 + ↑Track13B.t2_rho2 * H.D12_0) - ↑Track13B.t2_G11_0) +
+            (2 * (↑Track13B.t2_rho1 * H.D12_0 + ↑Track13B.t2_rho2 * H.D22_0) - ↑Track13B.t2_G22_0 -
+              (2 * (↑Track13B.t2_rho1 * H.D11_0 + ↑Track13B.t2_rho2 * H.D12_0) - ↑Track13B.t2_G11_0))) *
           H.N) ≤
     H.N_dist / H.N
-Track13.target2_2env_record : ∀ (H : Track13.Target2TwoEnvHypotheses),
+Track13B.track12b_target2_distinct_ge_84_004468 : ∀ (H : Track13B.Target2TwoEnvelopeHypotheses),
   H.eps_err ≤ 0 → 21001117 / 25000000 ≤ H.N_dist / H.N
-'Track13.target1_2env_beats_knausgaard' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target1_2env_beats_track12' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_2env_beats_knausgaard' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_2env_beats_track12' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_2env_breaks_84_percent' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t1b_large_sieve_check' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t1b_side_conditions_check' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t1b_rational_certificate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t2b_large_sieve_check' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t2b_side_conditions_check' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.t2b_rational_certificate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target1_2env_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target1_2env_record' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_2env_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Track13.target2_2env_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+Track13B.track12b_target2_strictly_beats_84_track12_and_knausgaard : ∀ (H : Track13B.Target2TwoEnvelopeHypotheses),
+  H.eps_err ≤ 0 → 21 / 25 < H.N_dist / H.N ∧ 1312267 / 1562500 < H.N_dist / H.N ∧ 1645064 / 1960733 < H.N_dist / H.N
+'Track13B.target1_beats_track12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.target1_beats_knausgaard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.target1_beats_track11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.target2_breaks_84_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.target2_beats_track12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.target2_beats_knausgaard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.target2_beats_track11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.t1_large_sieve_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.t1_side_conditions_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.t1_rational_certificate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.t2_large_sieve_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.t2_side_conditions_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.t2_rational_certificate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.track12b_target1_simple_online_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.track12b_target1_simple_online_ge_67_387818' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.track12b_target1_strictly_beats_track12_and_knausgaard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Track13B.track12b_target2_distinct_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.track12b_target2_distinct_ge_84_004468' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Track13B.track12b_target2_strictly_beats_84_track12_and_knausgaard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,9 +1,11 @@
 cff-version: 1.2.0
-message: "If you use this preprint, the 256-bit Arb and zero-float __int128 C certificate verifiers, the hostile audit suites, or the Lean v4.35.0 formalization, please cite this release."
-title: "Unconditional Lower Bounds on Simple On-Line and Distinct Zeros of the Riemann Zeta Function via All-R Two-Envelope Matrix-Valued Fourier Product-Ansatz Certificates (Zero RH)"
+message: "If you use this preprint, the 256-bit Arb and zero-float __int128 C verifier, the hostile audit harness, or the Lean v4.35.0 Two-Envelope formalization, please cite this release."
+title: "Unconditional Lower Bounds on Simple On-Line (>=67.387818%) and Distinct (>=84.004468%) Zeros of the Riemann Zeta Function via All-R Two-Envelope Matrix-Valued Fourier Product-Ansatz Certificates (Zero RH)"
 type: software
 version: "2.0.0"
 date-released: "2026-12-31"
+doi: "10.5281/zenodo.25841206"
+repository-code: "https://github.com/jmbolin/single-zeta-fourier-product-bounds"
 license: "Apache-2.0"
 authors:
   - family-names: "Bolin"
@@ -21,8 +23,17 @@ keywords:
   - "FLINT Arb"
   - "Lean 4"
   - "Formal Verification"
-abstract: "Standalone camera-ready preprint, exact rational certificates, zero-float __int128 C11 continuous interval verification engines, pure 256-bit FLINT/Arb zero-trust verifiers, zero-shared-code adversarial audit suites, and Lean v4.35.0 plus Mathlib formalization (71 theorems, 0 sorry, 0 global axioms) establishing unconditional (zero Riemann Hypothesis) lower bounds for zeros of the single Riemann zeta function: v2.0.0 Two-Envelope records >= 33693909/50000000 (67.387818%) simple on-line and >= 21001117/25000000 (84.004468%) distinct (breaking the historic 84.00% barrier), alongside preserved v1.0.0 Track 12 baselines (67.383820% and 83.985088%)."
+abstract: "Standalone camera-ready preprint, exact rational certificates, cross-platform freestanding zero-float __int128 C11 continuous interval verification engine, pure 256-bit FLINT/Arb zero-trust verifier, zero-shared-code adversarial audit harness, and Lean v4.35.0 plus Mathlib formalization (85/85 theorems, 0 sorry, 0 global axioms) establishing unconditional (zero Riemann Hypothesis) lower bounds for zeros of the single Riemann zeta function via Theorem 2.4 (Two-Envelope All-R Fourier Product Ansatz with odd interlaced auxiliary profile q(t) = sin(pi t)): at least 33693909/50000000 (67.38781800%) of non-trivial zeros are simple and on the critical line (pure 256-bit Arb lower endpoint 67.3878201275%, conservative Gevrey-2 C^infty taper >= 67.3878201197%), and at least 21001117/25000000 (84.00446800%) are distinct (pure 256-bit Arb lower endpoint 84.0044701414%, conservative Gevrey-2 C^infty taper >= 84.0044701176%), unconditionally breaking the 84.00% distinct-zero barrier and superseding v1.0.0 (DOI 10.5281/zenodo.25841207)."
 references:
+  - type: software
+    title: "Unconditional Lower Bounds on Simple On-Line and Distinct Zeros of the Riemann Zeta Function via All-R Matrix-Valued Fourier Product-Ansatz Certificates (v1.0.0)"
+    authors:
+      - family-names: "Bolin"
+        given-names: "Jason Matthew"
+        orcid: "https://orcid.org/0009-0003-6792-0370"
+    version: "1.0.0"
+    doi: "10.5281/zenodo.25841207"
+    year: 2026
   - type: article
     title: "The pair correlation of zeros of the zeta function"
     authors:

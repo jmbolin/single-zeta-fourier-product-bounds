@@ -1,6 +1,9 @@
-Unconditional Lower Bounds on Simple On-Line and Distinct Zeros of the
-Riemann Zeta Function via All-R Matrix-Valued Fourier Product-Ansatz
-Certificates (Zero RH)
+Unconditional Lower Bounds on Simple On-Line (>=67.387818%) and Distinct
+(>=84.004468%) Zeros of the Riemann Zeta Function via All-R Two-Envelope
+Matrix-Valued Fourier Product-Ansatz Certificates (Zero RH)
+
+Release v2.0.0 (December 31, 2026; supersedes v1.0.0 DOI 10.5281/zenodo.25841207
+under Concept DOI 10.5281/zenodo.25841206)
 
 Copyright 2026 Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)
 JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida, USA
@@ -17,10 +20,11 @@ UPSTREAM DEPENDENCIES AND MATHEMATICAL ACKNOWLEDGMENTS
    Weil operator trace framework of Baluyot, Goldston, Suriajaya, and
    Turnage-Butterbaugh (2024), the Huber-clipped two-sector inequality and
    baseline proportions of Alpoge and Furman (arXiv:2608.13637, August 2026)
-   and Lamzouri (arXiv:2609.02882, September 2026), and the Beurling-Selberg
+   and Lamzouri (arXiv:2609.02882, September 2026), the Beurling-Selberg
    large-sieve and Fourier-analytic proportion bounds of Kristian Muri
    Knausgaard (arXiv:2609.33043, September 2026; arXiv:2610.08965, October 6,
-   2026).
+   2026), and the author's v1.0.0 single-envelope 2x2 matrix product-ansatz
+   release (DOI 10.5281/zenodo.25841207).
 
 2. Software Dependencies (Fetched Separately, Not Bundled as Binaries):
    - Lean 4 (https://github.com/leanprover/lean4), toolchain v4.35.0
@@ -30,32 +34,35 @@ UPSTREAM DEPENDENCIES AND MATHEMATICAL ACKNOWLEDGMENTS
      together with its Lake manifest dependencies (batteries, aesop, Qq,
      ProofWidgets4, import-graph, LeanSearchClient, and plausible under
      Apache-2.0; Cli under the MIT License).
-   - FLINT / Arb via python-flint (0.9.0, LGPL-2.1+ / MIT wrapper), NumPy,
-     and SciPy (HiGHS interior-point solver) for Python certificate
-     optimization and 256-bit ball-arithmetic verification.
+   - FLINT / Arb via python-flint (0.9.0, LGPL-2.1+ / MIT wrapper) and NumPy
+     for pure 256-bit ball-arithmetic verification and adversarial auditing.
    - Standard C11 compiler (Clang 23.1.0 or GCC with __int128 support) for
-     compiling the freestanding zero-float engine src/fourier_audit.c.
+     compiling the freestanding zero-float engine src/fourier_audit_t12b.c.
 
 ================================================================================
 AI-ASSISTED RESEARCH AND VERIFICATION DISCLOSURE
 ================================================================================
 
-Mathematical modeling, Fourier product-ansatz design, C11 __int128 kernel
-engineering, adversarial test-harness synthesis, and Lean v4.35.0 proof
-drafting were conducted by Jason Matthew Bolin with AI assistance (Google
-Gemini and Antigravity agent orchestration).
+Mathematical modeling, formulation of Theorem 2.4 (Two-Envelope All-R Fourier
+Product Ansatz with odd interlaced auxiliary profile q(t) = sin(pi t)), C11
+__int128 kernel engineering, adversarial audit harness synthesis, and Lean
+v4.35.0 proof drafting were conducted by Jason Matthew Bolin with AI assistance
+(Google Gemini and Antigravity agent orchestration).
 
 Every certified numerical bound in this release is independently verifiable
 without trusting any AI output or floating-point optimizer:
-- Pure 256-bit FLINT/Arb interval arithmetic plus zero-float __int128 C11
-  continuous verification (src/verify_certificate_t12.py and
-  src/fourier_audit.c) starting exclusively from exact rational certificates
-  in certificates/track12_certificate.json.
-- Independent zero-shared-code adversarial re-verification
-  (audit/hostile_audit_t12.py) including fresh 64-point Arb Gauss-Legendre
-  quadrature, orthogonal direct eigenvalue certification, synthetic C trap
-  tests, and 10,000 random adversarial ensembles.
-- Deterministic Lean v4.35.0 + Mathlib kernel checking (lean4/) across 51
+- Pure 256-bit FLINT/Arb interval arithmetic plus freestanding zero-float
+  __int128 C11 continuous verification (scripts/verify_certificate_t12b.py and
+  src/fourier_audit_t12b.c) starting exclusively from exact rational
+  certificates in certificates/track12b_certificate.json.
+- Independent pure 256-bit Arb auxiliary-envelope admissibility check
+  (scripts/validate_two_envelope_admissibility.py).
+- Independent zero-shared-code adversarial hostile audit
+  (scripts/hostile_audit_t12b.py) covering fresh 64-point Arb Gauss-Legendre
+  quadrature, top-100 orthogonal 1st-order Weyl-MVT eigenvalue certification,
+  9 synthetic C traps including hardened input-guard checks, 10,000 random
+  {1, 2} ensembles, and 50 finite L=300 sequences.
+- Deterministic Lean v4.35.0 + Mathlib kernel checking (lean4/) across 85/85
   theorems with 0 sorry, 0 admit, 0 global axiom declarations, 0 native_decide,
   and strictly standard axioms [propext, Classical.choice, Quot.sound].
 
@@ -63,9 +70,9 @@ without trusting any AI output or floating-point optimizer:
 PUBLICATION GATE NOTICE
 ================================================================================
 
-This release (v1.0.0, December 31, 2026) has passed two independent automated
-hostile audits (Track 11R and Track 12R) and full Lean v4.35.0 kernel
-verification, and is released openly for community inspection. It is pending
-external human peer review and does not claim to substitute for independent
-human refereeing of the analytic framework, interval certificates, or Lean 4
-hypotheses.
+This release (v2.0.0, December 31, 2026) has passed an independent automated
+zero-shared-code hostile referee audit (Track 12B-R PASS), full Lean v4.35.0
+kernel verification across 85/85 theorems (--wfail, 0 warnings), and clean-room
+unpack replay verification. It is released openly for full community
+reproduction and is pending external human peer review. Neither this release
+nor any prior version claims to assume or prove the Riemann Hypothesis.

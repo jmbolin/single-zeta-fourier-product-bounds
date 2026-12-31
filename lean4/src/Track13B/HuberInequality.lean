@@ -12,10 +12,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Track 13 — Huber-Clipped Scalar, Eigenvalue, and Matrix Two-Sector Inequalities
+# Track 13B — Huber-Clipped Scalar, Eigenvalue, and Matrix Two-Sector Inequalities
 
 Machine-checked formalization of the Huber clipping function `psi_tau` used throughout
-Track 12 (`tau = 2` for Target 1 Simple & On-Line Zeros; `tau = 33/10` for Target 2
+Track 12B (`tau = 2` for Target 1 Simple & On-Line Zeros; `tau = 33/10` for Target 2
 Distinct Zeros), including:
 1. Basic properties (`psi_tau_zero`, `psi_tau_nonneg`, `psi_tau_ge_linear`, `psi_tau_le_sq`, `psi_tau_mono`).
 2. Full global convexity (`psi_tau_convex_ineq` and `psi_tau_convexOn`).
@@ -27,7 +27,7 @@ Distinct Zeros), including:
 
 @[expose] public section
 
-namespace Track13
+namespace Track13B
 
 open scoped BigOperators
 
@@ -231,4 +231,4 @@ theorem huber_two_sector_matrix_trace {n : ℕ}
     ring
   linarith
 
-end Track13
+end Track13B

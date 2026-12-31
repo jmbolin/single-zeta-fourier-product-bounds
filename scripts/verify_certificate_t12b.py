@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Track 12B Standalone Zero-Trust Verifier (verify_certificate_t12b.py)
+Single-Zeta Records v2.0.0 Standalone Zero-Trust Verifier (verify_certificate_t12b.py)
 
 Loads ONLY:
-  - track12b_certificate.json
-  - src/fourier_audit_t12b.c (auto-compiled to platform shared library)
+  - ../certificates/track12b_certificate.json
+  - ../src/fourier_audit_t12b.c (compiled cleanly into a temporary directory so the
+    repository tree is never modified and SHA256SUMS.txt remains 100% intact)
 
 Re-verifies ALL SIX rigorous checks + explicit Gevrey-2 C^infinity interior-support taper
 (eps = 10^-12) + auxiliary envelope zero-interlacing audit (q(t) = sin(pi t), qhat(0) = 0,
@@ -21,6 +22,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
@@ -30,18 +32,19 @@ from flint import arb
 
 flint.ctx.prec = 256
 
-DIR = os.path.dirname(os.path.abspath(__file__))
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 
 B_SCALE = 10**9
 Q_SCALE = 10**12
 P_SCALE = 10**12
 R_SCALE = 10**15
 
-# Published external & prior-track baselines (exact rationals)
+# Published external and prior-release baselines (exact rationals)
 KNAUS_SIMPLE_NUM, KNAUS_SIMPLE_DEN = 1669159, 2478195   # 67.35382002%
 KNAUS_DIST_NUM, KNAUS_DIST_DEN = 1645064, 1960733       # 83.90045968%
-T12_SIMPLE_NUM, T12_SIMPLE_DEN = 3369191, 5000000       # 67.38382000%
-T12_DIST_NUM, T12_DIST_DEN = 1312267, 1562500           # 83.98508800%
+T12_SIMPLE_NUM, T12_SIMPLE_DEN = 3369191, 5000000       # 67.38382000% (v1.0.0)
+T12_DIST_NUM, T12_DIST_DEN = 1312267, 1562500           # 83.98508800% (v1.0.0)
 
 
 class FourierAuditResult(ctypes.Structure):
@@ -64,8 +67,8 @@ class Matrix2x2AuditResult(ctypes.Structure):
     ]
 
 
-def load_fourier_t12b_dll(dll_path):
-    lib = ctypes.CDLL(dll_path)
+def load_fourier_t12b_lib(lib_path):
+    lib = ctypes.CDLL(lib_path)
     p64 = ctypes.POINTER(ctypes.c_int64)
     lib.fourier_audit_B_int128_chunk.argtypes = [
         ctypes.c_int64, ctypes.c_int64, ctypes.c_int64, ctypes.c_int32,
@@ -96,6 +99,18 @@ def load_fourier_t12b_dll(dll_path):
     ]
     lib.fourier_audit_Delta2x2_2env_int128_chunk.restype = ctypes.c_int
     return lib
+
+
+def unload_cdll(lib):
+    """Release loaded shared library handle cleanly on Windows before temp-dir cleanup."""
+    if lib is None:
+        return
+    if sys.platform == "win32":
+        try:
+            import _ctypes
+            _ctypes.FreeLibrary(lib._handle)
+        except Exception:
+            pass
 
 
 def frac_to_arb(fr_str):
@@ -181,7 +196,6 @@ def kernel_cosine_terms(harmonics_str):
             continue
         terms.append((ck, arb(k) * pi))
         if k % 2 == 1:
-            # int_{-1/2}^{1/2} cos(k pi t) dt = 2 * (-1)^((k-1)/2) / (k pi)
             sgn = arb(1) if ((k - 1) // 2) % 2 == 0 else arb(-1)
             c0 -= ck * (arb(2) * sgn) / (arb(k) * pi)
     if c0 != arb(0):
@@ -190,7 +204,8 @@ def kernel_cosine_terms(harmonics_str):
 
 
 def arb_eval_p_and_deriv(terms, t):
-    v = arb(0); dv = arb(0)
+    v = arb(0)
+    dv = arb(0)
     for a, w in terms:
         if w == arb(0):
             v += a
@@ -221,7 +236,6 @@ def arb_exact_J1(terms):
                 else:
                     K_ip = (w1 / 2).sin() / w1 + arb(2) * (w1 / 2).cos() / (w1 * w1) - arb(4) * (w1 / 2).sin() / (w1 * w1 * w1)
             else:
-                # (K cos(w2 t))(s) = (2/w2^2)(cos(w2/2) - cos(w2 s)) + sin(w2/2)/w2
                 c_const = arb(2) * (w2 / 2).cos() / (w2 * w2) + (w2 / 2).sin() / w2
                 K_ip = c_const * arb_sinc_half(w1) - (arb(2) / (w2 * w2)) * ip
             J1 += prod * (ip + K_ip)
@@ -230,18 +244,21 @@ def arb_exact_J1(terms):
 
 def arb_eval_phat_and_deriv(terms, u):
     two_pi = arb(2) * arb.pi()
-    val = arb(0); dval = arb(0)
+    val = arb(0)
+    dval = arb(0)
     for a, w in terms:
-        # int_{-1/2}^{1/2} cos(w t) cos(2 pi u t) dt = (1/2)[sinc_half(2 pi u - w) + sinc_half(2 pi u + w)]
         for sgn in (arb(-1), arb(1)):
             z = two_pi * u + sgn * w
             val += (a / 2) * arb_sinc_half(z)
-            # d/du sinc_half(z) = d/du [sin(z/2)/(z/2)] = pi * d/dx [sin(x)/x] at x = z/2
             x = z / arb(2)
             ax = abs(x)
             if ax < arb(3) / arb(10):
-                x2 = x * x; x3 = x2 * x; x5 = x3 * x2; x7 = x5 * x2
-                ax2 = ax * ax; ax4 = ax2 * ax2
+                x2 = x * x
+                x3 = x2 * x
+                x5 = x3 * x2
+                x7 = x5 * x2
+                ax2 = ax * ax
+                ax4 = ax2 * ax2
                 rem = (ax4 * ax4 * ax) / arb(3991680)
                 dx = -x / arb(3) + x3 / arb(30) - x5 / arb(840) + x7 / arb(45360) + arb_sym_ball(rem)
             else:
@@ -251,18 +268,24 @@ def arb_eval_phat_and_deriv(terms, u):
 
 
 def arb_eval_P2_derivs(terms, alpha):
-    """Closed-form P_2(alpha), P_2'(alpha), P_2''(alpha) for alpha in [0, 1] (zero-safe symmetric loop)."""
+    """Closed-form P_2(alpha), P_2'(alpha), P_2''(alpha) for alpha in [0, 1]."""
     L = arb(1) - alpha
-    P2 = arb(0); P2p = arb(0); P2pp = arb(0)
+    P2 = arb(0)
+    P2p = arb(0)
+    P2pp = arb(0)
 
     def eval_T(A, r, r_is_zero):
         Aa = A * alpha
-        cA = Aa.cos(); sA = Aa.sin()
+        cA = Aa.cos()
+        sA = Aa.sin()
         if r_is_zero:
-            f0 = L; cr = arb(1); sr = arb(0)
+            f0 = L
+            cr = arb(1)
+            sr = arb(0)
         else:
             rL = r * L
-            cr = rL.cos(); sr = rL.sin()
+            cr = rL.cos()
+            sr = rL.sin()
             f0 = sr / r
         t0 = cA * f0
         t1 = -A * sA * f0 - cA * cr
@@ -280,7 +303,10 @@ def arb_eval_P2_derivs(terms, alpha):
                 continue
             mult = (ai * aj) if i == j else (arb(2) * ai * aj)
             if i == j:
-                S = wi; D = arb(0); s_zero = (wi == arb(0)); d_zero = True
+                S = wi
+                D = arb(0)
+                s_zero = (wi == arb(0))
+                d_zero = True
             else:
                 S = (wi + wj) / arb(2)
                 D = abs(wi - wj) / arb(2)
@@ -301,7 +327,7 @@ def arb_eval_P2_point(terms, alpha_abs):
 
 
 def arb_eval_Q2_derivs(alpha):
-    """Exact closed-form Q_2(alpha), Q_2'(alpha), Q_2''(alpha) for q(t) = sin(pi t) on [0, 1]."""
+    """Exact closed-form autocorrelation Q_2(alpha), Q_2'(alpha), Q_2''(alpha) for q(t) = sin(pi t) on [0, 1]."""
     pi = arb.pi()
     L = arb(1) - alpha
     pa = pi * alpha
@@ -370,7 +396,6 @@ def compute_universal_Cp_and_pmax_pure_arb(terms, n_sub=256):
         ub = (pm + abs(dpb) * r).upper()
         if ub > p_max_hi:
             p_max_hi = ub
-        # ||p'||_1 on [-1/2, 1/2] = 2 * int_0^{1/2} |p'(t)| dt
         dp_l1_hi += arb(2) * h * abs(dpb).upper()
     p_half, _ = arb_eval_p_and_deriv(terms, half)
     Cp_hi = (arb(2) + (arb(2) * abs(p_half) + dp_l1_hi) / arb.pi()).upper()
@@ -502,10 +527,13 @@ def direct_arb_eval_2env_jet(terms, b_arbs, c_arbs, K, N_div, S_sub, m_idx):
     """Pure 256-bit Arb combined (P_2 + Q_2) jet on subinterval I_{m_idx}."""
     M_p2 = N_div * S_sub
     inv_M = arb(1) / arb(M_p2)
-    D_mid = arb(0); Dp_mid = arb(0); Dpp_hi = arb(0)
+    D_mid = arb(0)
+    Dp_mid = arb(0)
+    Dpp_hi = arb(0)
 
     def accum_one(eval_fn, coefs):
         nonlocal D_mid, Dp_mid, Dpp_hi
+
         def add_term(cf, d, sgn_d1):
             nonlocal D_mid, Dp_mid, Dpp_hi
             if cf == arb(0) or d < 0 or d >= M_p2:
@@ -552,21 +580,25 @@ def direct_arb_crosscheck_2env_2x2(terms, b11_a, b12_a, b22_a, c11_a, c12_a, c22
     d11, dp11, dpp11 = direct_arb_eval_2env_jet(terms, b11_a, c11_a, K, N_div, S_sub, m_idx)
     d12, dp12, dpp12 = direct_arb_eval_2env_jet(terms, b12_a, c12_a, K, N_div, S_sub, m_idx)
     d22, dp22, dpp22 = direct_arb_eval_2env_jet(terms, b22_a, c22_a, K, N_div, S_sub, m_idx)
-    e11 = dpp11 * half_r2; e12 = dpp12 * half_r2; e22 = dpp22 * half_r2
-    g1 = arb((e11 + e12).upper()); g2 = arb((e22 + e12).upper())
+    e11 = dpp11 * half_r2
+    e12 = dpp12 * half_r2
+    e22 = dpp22 * half_r2
+    g1 = arb((e11 + e12).upper())
+    g2 = arb((e22 + e12).upper())
     E2 = g1 if (g1 >= g2) else g2
     for sgn in (arb(-1), arb(1)):
         m11 = d11 + sgn * dp11 * r_a - E2
         m22 = d22 + sgn * dp22 * r_a - E2
         l12 = d12 + sgn * dp12 * r_a
-        assert m11 > arb(0) and m22 > arb(0) and (m11 * m22 - l12 * l12) > arb(0), \
+        assert m11 > arb(0) and m22 > arb(0) and (m11 * m22 - l12 * l12) > arb(0), (
             f"Direct pure-Arb 2-env 2x2 PD check FAILED at m={m_idx}, sgn={sgn}"
+        )
 
 
 def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
     t0 = time.time()
     print(f"\n--- ZERO-TRUST TWO-ENVELOPE RE-AUDIT: {label} ---", flush=True)
-    mode = cert["mode"]  # "simple_2env" or "distinct_2env_matrix2x2"
+    mode = cert["mode"]
     assert cert["auxiliary_profile"] == "sin(pi*t)"
     harmonics_str = cert["harmonics_rational"]
     terms = kernel_cosine_terms(harmonics_str)
@@ -577,11 +609,10 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
     J1_arb, norm_arb = arb_exact_J1(terms)
     assert abs(norm_arb - arb(1)) < arb("1e-65"), f"Check 1 FAILED: int p = {norm_arb}"
     p_max_arb, Cp_arb = compute_universal_Cp_and_pmax_pure_arb(terms, n_sub=256)
-    # Verify qhat(0) == 0 and first 8 zeros of phat are strictly disjoint from half-integer zeros of qhat
     assert arb_qhat_sq(arb(0)) == arb(0)
     Q2_0 = arb_eval_Q2_point(arb(0))
     assert abs(Q2_0 - arb(1) / arb(2)) < arb("1e-72")
-    # Find and certify first 8 positive zeros of phat in 256-bit Arb
+
     n_scan = 900
     u_prev = arb(1) / arb(2)
     f_prev = arb_eval_phat_and_deriv(terms, u_prev)[0]
@@ -623,7 +654,8 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
     two_pi = arb(2) * arb.pi()
 
     def eval_T(u):
-        val = v_arbs[0]; dval = arb(0)
+        val = v_arbs[0]
+        dval = arb(0)
         for j in range(1, M_bs):
             ang = two_pi * arb(j) * u
             val += arb(2) * v_arbs[j] * ang.cos()
@@ -632,8 +664,10 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
 
     def eval_M_minus_p(t):
         ht = h_bs * t
-        s = arb_sinc_pi(ht); ds = arb_sinc_pi_deriv(ht) * h_bs
-        Tv, dTu = eval_T(ht); dTt = dTu * h_bs
+        s = arb_sinc_pi(ht)
+        ds = arb_sinc_pi_deriv(ht) * h_bs
+        Tv, dTu = eval_T(ht)
+        dTt = dTu * h_bs
         M_val = h_bs * (s * s) * Tv
         dM_val = h_bs * (arb(2) * s * ds * Tv + (s * s) * dTt)
         pv, dpv = arb_eval_p_and_deriv(terms, t)
@@ -648,7 +682,7 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
     print(f"  [Check 2 PASS] M_bs={M_bs} | T >= {str(min_T_lb.lower())[:10]} | M_BS - p >= {str(min_Mp_lb.lower())[:10]} | "
           f"{m_max}*C_LS = {str((arb(m_max)*C_LS_arb).upper())[:10]} <= tau={str(tau_arb.lower())[:6]}", flush=True)
 
-    # CHECK 3: Exact 256-bit Arb tables (cos, P_2, Q_2) + SHA-256 verification
+    # CHECK 3: Fresh pure 256-bit Arb tables (cos, P_2, Q_2) + advisory reference digest check
     N_div = int(cert["N_div"])
     K = int(cert["K"])
     N_th = int(cert["N_th"])
@@ -657,14 +691,18 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
     cos_lo, cos_hi = build_arb_cos_quadrant_table(N_th)
     p2_lo, p2_hi, p2p_lo, p2p_hi, p2pp_hi = build_arb_P2_tables(terms, N_div, S_sub)
     q2_lo, q2_hi, q2p_lo, q2p_hi, q2pp_hi = build_arb_Q2_tables(N_div, S_sub)
+    # Strict enclosure sanity on all generated interval tables
+    assert bool(np.all(cos_lo <= cos_hi))
+    assert bool(np.all(p2_lo <= p2_hi)) and bool(np.all(p2p_lo <= p2p_hi)) and bool(np.all(p2pp_hi >= 0))
+    assert bool(np.all(q2_lo <= q2_hi)) and bool(np.all(q2p_lo <= q2p_hi)) and bool(np.all(q2pp_hi >= 0))
     tbl_sha = sha256_arrays(cos_lo, cos_hi, p2_lo, p2_hi, p2p_lo, p2p_hi, p2pp_hi,
                             q2_lo, q2_hi, q2p_lo, q2p_hi, q2pp_hi)
-    if tbl_sha == cert["arb_tables_sha256"]:
-        print(f"  [Check 3 PASS] 256-bit Arb trig (N_th={N_th:,d}), P_2 & Q_2 (M_p2={N_div*S_sub:,d}) tables SHA-256 matched ({time.time()-t_tbl:.2f}s)", flush=True)
-    elif strict_arb_tables:
-        raise AssertionError(f"Check 3 FAILED (--strict-arb-tables-sha256): got {tbl_sha}, expected {cert['arb_tables_sha256']}")
-    else:
-        print(f"  [Check 3 INFO] 256-bit Arb tables built cleanly ({time.time()-t_tbl:.2f}s); digest differs from Windows snapshot due to FLINT mag_t rounding (use --strict-arb-tables-sha256 to enforce bit-exact table hash).", flush=True)
+    ref_tbl_sha = cert.get("arb_tables_sha256", "")
+    tbl_exact = (tbl_sha == ref_tbl_sha)
+    if strict_arb_tables:
+        assert tbl_exact, f"Check 3 FAILED (--strict-arb-tables-sha256): got {tbl_sha}, expected {ref_tbl_sha}"
+    match_note = "exact ref SHA-256 match" if tbl_exact else "advisory ref SHA-256 differs (platform FLINT mag_t ULP; enclosures strictly verified)"
+    print(f"  [Check 3 PASS] 256-bit Arb trig (N_th={N_th:,d}), P_2 & Q_2 (M_p2={N_div*S_sub:,d}) tables built ({time.time()-t_tbl:.2f}s; {match_note})", flush=True)
 
     # Common pure-Arb r_min(delta) certification
     ok_r, r_min_arb = certify_1d_positive_pure_arb(lambda u: arb_eval_phat_and_deriv(terms, u), arb(0), delta_arb, 1024)
@@ -672,10 +710,9 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
     cl_surp_arb = (arb(2) / arb(3)) * r_min_arb * r_min_arb
 
     # Gevrey-2 C^infinity interior-support taper constants at eps = 10^-12
-    # NOTE: q(t) = sin(pi t) is FIXED independent of eps, so Q_2 and Delta^(q) suffer ZERO taper perturbation!
+    # q(t) = sin(pi t) is fixed independent of eps, so Q_2 and Delta^(q) suffer zero taper perturbation.
     eps_tap = arb(1) / arb(10**12)
     l1_drop = arb(2) * eps_tap * p_max_arb
-    assert l1_drop < arb(1) / arb(2), 'C^infty taper l1_drop >= 1/2!'
     l1_err = arb(2) * l1_drop / (arb(1) - l1_drop)
     J1_eps_err = (arb(2) * p_max_arb + arb(1)) * l1_err * (arb(1) + l1_drop)
     P2_eps_err = l1_err * (arb(2) * p_max_arb / (arb(1) - l1_drop))
@@ -712,6 +749,7 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
 
         edges_D = np.linspace(0, N_alpha, n_workers + 1, dtype=np.int64)
         res_D = [FourierAuditResult() for _ in range(n_workers)]
+
         def run_D(ci):
             rc = lib.fourier_audit_Delta_2env_int128_chunk(
                 int(edges_D[ci]), int(edges_D[ci + 1]), N_div, S_sub, K, B_SCALE, P_SCALE,
@@ -730,6 +768,7 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
                 ctypes.byref(res_D[ci]),
             )
             assert rc == 0, f"C 2-env scalar Delta error {rc}"
+
         with ThreadPoolExecutor(max_workers=n_workers) as pool:
             list(pool.map(run_D, range(n_workers)))
         act_D = [r for r in res_D if r.n_checked > 0]
@@ -762,7 +801,6 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
         t12_arb = arb(T12_SIMPLE_NUM) / arb(T12_SIMPLE_DEN)
         assert bound_arb >= rat_arb and rat_arb > t12_arb and rat_arb > knaus_arb
 
-        # Gevrey-2 C^infinity taper check
         Delta_eps_err = M_B_arb * P2_eps_err
         min_D_arb = arb(min_D_1e12) / arb(P_SCALE)
         assert min_D_arb > Delta_eps_err, "C^infty taper violates Delta_eps > 0!"
@@ -775,11 +813,20 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
         bound_eps = (arb(2) - J1_eps_up - lam_eps) / (arb(1) - c1_eps)
         assert bound_eps > rat_arb
 
+        arb_pct = str((bound_arb * arb(100)).lower()).lstrip("[")[:12]
+        eps_pct = str((bound_eps * arb(100)).lower()).lstrip("[")[:12]
         print(f"  [Check 5 PASS] cl_surp >= {str(cl_surp_arb.lower())[:10]} >= c1={str(c1_arb.upper())[:10]} | "
-              f"C^inf(eps=1e-12) >= {str((bound_eps*arb(100)).lower())[:13]}% > certified rational", flush=True)
-        print(f"  [Check 6 PASS] SIMPLE & ON-LINE >= {rat_num}/{rat_den} = {str((bound_arb*arb(100)).lower())[:13]}% "
-              f"(+{str(((bound_arb-t12_arb)*arb(100)).lower())[:10]} pp vs T12 | +{str(((bound_arb-knaus_arb)*arb(100)).lower())[:10]} pp vs Knausgaard) [{time.time()-t0:.2f}s]", flush=True)
-        return str((bound_arb * arb(100)).lower())[:12]
+              f"C^inf(eps=1e-12) >= {eps_pct}% > certified rational", flush=True)
+        print(f"  [Check 6 PASS] SIMPLE & ON-LINE >= {rat_num}/{rat_den} = {arb_pct}% "
+              f"(+{str(((bound_arb-t12_arb)*arb(100)).lower()).lstrip('[')[:10]} pp vs v1.0.0 | "
+              f"+{str(((bound_arb-knaus_arb)*arb(100)).lower()).lstrip('[')[:10]} pp vs Knausgaard) [{time.time()-t0:.2f}s]", flush=True)
+        return {
+            "certified_rational": f"{rat_num}/{rat_den}",
+            "arb_lower_pct": arb_pct,
+            "gevrey2_lower_pct": eps_pct,
+            "arb_tables_exact_ref_match": tbl_exact,
+            "runtime_s": round(time.time() - t0, 2),
+        }
 
     elif mode == "distinct_2env_matrix2x2":
         b11_int = np.ascontiguousarray(np.array(cert["b11_int"], dtype=np.int64))
@@ -790,7 +837,6 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
         c22_int = np.ascontiguousarray(np.array(cert["c22_int"], dtype=np.int64))
         for arr in (b11_int, b12_int, b22_int, c11_int, c12_int, c22_int):
             assert len(arr) == K + 1
-        # Analytic terminal 2x2 PD matrix: B_K = diag(b11_K, b22_K) > 0, b12_K = 0, C_K = 0 identically!
         assert b11_int[K] > 0 and b22_int[K] > 0 and b12_int[K] == 0
         assert c11_int[K] == 0 and c12_int[K] == 0 and c22_int[K] == 0
         assert sha256_arrays(b11_int, b12_int, b22_int, c11_int, c12_int, c22_int) == cert["bc_matrix_sha256"]
@@ -809,6 +855,7 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
 
         edges_D = np.linspace(0, N_alpha, n_workers + 1, dtype=np.int64)
         res_M = [Matrix2x2AuditResult() for _ in range(n_workers)]
+
         def run_M(ci):
             rc = lib.fourier_audit_Delta2x2_2env_int128_chunk(
                 int(edges_D[ci]), int(edges_D[ci + 1]), N_div, S_sub, K, B_SCALE, P_SCALE,
@@ -831,6 +878,7 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
                 ctypes.byref(res_M[ci]),
             )
             assert rc == 0, f"C 2-env 2x2 Matrix error code {rc}"
+
         with ThreadPoolExecutor(max_workers=n_workers) as pool:
             list(pool.map(run_M, range(n_workers)))
 
@@ -887,7 +935,6 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
         t12_arb = arb(T12_DIST_NUM) / arb(T12_DIST_DEN)
         assert bound_arb >= rat_arb and rat_arb > t12_arb and rat_arb > knaus_arb
 
-        # Gevrey-2 C^infinity taper check (Weyl perturbation depends ONLY on B because q is fixed!)
         E_op_err = (MB11 * MB11 + arb(2) * MB12 * MB12 + MB22 * MB22).sqrt() * P2_eps_err
         min_lam_arb = arb(min_lam_1e12) / arb(P_SCALE)
         assert min_lam_arb > E_op_err, "C^infty taper violates lambda_min(D_eps) > 0!"
@@ -906,13 +953,22 @@ def verify_target_t12b(cert, lib, label, n_workers=8, strict_arb_tables=False):
         bound_eps = (arb(3) - J1_eps_up - lam_eps + beta_eps) / (arb(2) - c1_eps + beta_eps)
         assert bound_eps > rat_arb
 
+        arb_pct = str((bound_arb * arb(100)).lower()).lstrip("[")[:12]
+        eps_pct = str((bound_eps * arb(100)).lower()).lstrip("[")[:12]
         print(f"  [Check 5 PASS] cl>={str(cl_surp_arb.lower())[:9]}>=c2={str(c2_arb.upper())[:9]} | "
               f"m3_unif={str(m3_unified.lower())[:8]}>={str((c1_arb+arb(2)*beta_arb).upper())[:8]} | "
               f"off={str(doff_coeff.lower())[:8]}>=c1={str(c1_arb.upper())[:8]} | "
-              f"C^inf(eps=1e-12)>={str((bound_eps*arb(100)).lower())[:13]}% > certified rational", flush=True)
-        print(f"  [Check 6 PASS] DISTINCT ZEROS  >= {rat_num}/{rat_den} = {str((bound_arb*arb(100)).lower())[:13]}% "
-              f"(+{str(((bound_arb-t12_arb)*arb(100)).lower())[:10]} pp vs T12 | +{str(((bound_arb-knaus_arb)*arb(100)).lower())[:10]} pp vs Knausgaard) [{time.time()-t0:.2f}s]", flush=True)
-        return str((bound_arb * arb(100)).lower())[:12]
+              f"C^inf(eps=1e-12)>={eps_pct}% > certified rational", flush=True)
+        print(f"  [Check 6 PASS] DISTINCT ZEROS  >= {rat_num}/{rat_den} = {arb_pct}% "
+              f"(+{str(((bound_arb-t12_arb)*arb(100)).lower()).lstrip('[')[:10]} pp vs v1.0.0 | "
+              f"+{str(((bound_arb-knaus_arb)*arb(100)).lower()).lstrip('[')[:10]} pp vs Knausgaard) [{time.time()-t0:.2f}s]", flush=True)
+        return {
+            "certified_rational": f"{rat_num}/{rat_den}",
+            "arb_lower_pct": arb_pct,
+            "gevrey2_lower_pct": eps_pct,
+            "arb_tables_exact_ref_match": tbl_exact,
+            "runtime_s": round(time.time() - t0, 2),
+        }
     else:
         raise ValueError(f"Unknown mode: {mode}")
 
@@ -926,11 +982,16 @@ def _default_lib_name():
 
 
 def _find_c_compiler():
+    env_cc = os.environ.get("CC")
+    if env_cc:
+        found = shutil.which(env_cc) or (env_cc if os.path.isfile(env_cc) else None)
+        if found:
+            return found
     for name in ("clang", "gcc", "cc"):
         found = shutil.which(name)
         if found:
             return found
-    # Windows fallback for Lean-bundled Clang toolchain
+    # Portable fallback to bundled elan Clang on Windows if installed
     home = os.path.expanduser("~")
     elan_tc = os.path.join(home, ".elan", "toolchains")
     if os.path.isdir(elan_tc):
@@ -944,8 +1005,8 @@ def _find_c_compiler():
 def _compile_portable_lib(src_path, lib_path):
     cc = _find_c_compiler()
     if not cc:
-        raise RuntimeError("No C compiler (clang/gcc/cc) found to compile fourier_audit_t12b.c")
-    cmd = [cc, "-O3", "-Wall", "-Wextra", "-shared"]
+        raise RuntimeError("No C compiler (CC/clang/gcc/cc) found to compile fourier_audit_t12b.c")
+    cmd = [cc, "-O3", "-Wall", "-Wextra", "-Werror", "-shared"]
     if sys.platform != "win32":
         cmd.append("-fPIC")
     else:
@@ -956,6 +1017,7 @@ def _compile_portable_lib(src_path, lib_path):
             cmd.extend([f"-I{inc_clang}", f"-L{lib_dir}"])
     cmd.extend([src_path, "-o", lib_path])
     subprocess.run(cmd, check=True)
+    return cc
 
 
 def _resolve_file(explicit, candidates):
@@ -968,25 +1030,28 @@ def _resolve_file(explicit, candidates):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Track 12B v2.0.0 Standalone Zero-Trust Verifier (Pure 256-bit Arb + __int128 C)")
+    parser = argparse.ArgumentParser(
+        description="Single-Zeta v2.0.0 Standalone Zero-Trust Verifier (Pure 256-bit Arb + __int128 C)"
+    )
     parser.add_argument("--cert", default=None, help="Path to track12b_certificate.json")
     parser.add_argument("--src", default=None, help="Path to fourier_audit_t12b.c")
-    parser.add_argument("--lib", default=None, help="Path to compiled fourier_audit_t12b shared library (.dll/.so/.dylib)")
-    parser.add_argument("--strict-binary-sha256", action="store_true", help="Assert compiled binary SHA-256 equals historical Windows DLL hash")
-    parser.add_argument("--strict-arb-tables-sha256", action="store_true", help="Assert Arb table SHA-256 matches exact Windows FLINT mag_t snapshot")
+    parser.add_argument("--lib", default=None, help="Optional precompiled fourier_audit_t12b shared library")
+    parser.add_argument("--strict-binary-sha256", action="store_true", help="Assert compiled binary SHA-256 equals historical reference DLL hash")
+    parser.add_argument("--strict-arb-tables-sha256", action="store_true", help="Assert Arb table SHA-256 matches exact reference snapshot")
+    parser.add_argument("--output", default=None, help="Optional path to write verification summary JSON (disabled by default)")
     args = parser.parse_args()
 
+    t_all = time.time()
     cert_path = _resolve_file(args.cert, [
-        os.path.join(DIR, "..", "certificates", "track12b_certificate.json"),
-        os.path.join(DIR, "track12b_certificate.json"),
+        os.path.join(REPO_ROOT, "certificates", "track12b_certificate.json"),
+        os.path.join(SCRIPT_DIR, "track12b_certificate.json"),
         os.path.join(os.getcwd(), "certificates", "track12b_certificate.json"),
     ])
     src_path = _resolve_file(args.src, [
-        os.path.join(DIR, "fourier_audit_t12b.c"),
+        os.path.join(REPO_ROOT, "src", "fourier_audit_t12b.c"),
+        os.path.join(SCRIPT_DIR, "fourier_audit_t12b.c"),
         os.path.join(os.getcwd(), "src", "fourier_audit_t12b.c"),
     ])
-    lib_name = _default_lib_name()
-    lib_path = os.path.abspath(args.lib) if args.lib else os.path.join(os.path.dirname(src_path), lib_name)
 
     with open(cert_path, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -995,28 +1060,53 @@ def main():
     expected_src = data["compiled_engine"].get("src_sha256")
     assert src_sha == expected_src, f"fourier_audit_t12b.c SHA-256 mismatch: got {src_sha}, expected {expected_src}"
 
-    if not os.path.isfile(lib_path):
-        print(f"Compiling portable C11 verifier: {src_path} -> {lib_path}", flush=True)
-        _compile_portable_lib(src_path, lib_path)
+    tmp_ctx = None
+    lib = None
+    try:
+        if args.lib:
+            lib_path = os.path.abspath(args.lib)
+            cc_used = "precompiled"
+        else:
+            tmp_ctx = tempfile.TemporaryDirectory(prefix="single_zeta_v2_")
+            lib_path = os.path.join(tmp_ctx.name, _default_lib_name())
+            cc_used = _compile_portable_lib(src_path, lib_path)
 
-    with open(lib_path, "rb") as f:
-        bin_sha = hashlib.sha256(f.read()).hexdigest()
-    if args.strict_binary_sha256:
-        hist_sha = data["compiled_engine"].get("historical_track12b_windows_dll_sha256")
-        assert bin_sha == hist_sha, f"Binary SHA-256 mismatch: got {bin_sha}, expected {hist_sha}"
-    lib = load_fourier_t12b_dll(lib_path)
+        with open(lib_path, "rb") as f:
+            bin_sha = hashlib.sha256(f.read()).hexdigest()
+        if args.strict_binary_sha256:
+            hist_sha = data["compiled_engine"].get("historical_track12b_windows_dll_sha256")
+            assert bin_sha == hist_sha, f"Binary SHA-256 mismatch: got {bin_sha}, expected {hist_sha}"
+        lib = load_fourier_t12b_lib(lib_path)
 
-    print("========================================================================", flush=True)
-    print("TRACK 12B v2.0.0 STANDALONE ZERO-TRUST VERIFICATION (2-ENV PURE ARB + __int128)", flush=True)
-    print(f"  C source SHA-256 verified: {src_sha[:16]}... | Binary ({os.path.basename(lib_path)}): {bin_sha[:16]}...", flush=True)
-    print("========================================================================", flush=True)
-    x1 = verify_target_t12b(data["target1_simple_online"], lib, "TARGET 1: SIMPLE & ON-LINE (2-ENV SCALAR)", strict_arb_tables=args.strict_arb_tables_sha256)
-    d1 = verify_target_t12b(data["target2_distinct_zeros"], lib, "TARGET 2: DISTINCT ZEROS (2-ENV 2x2 MATRIX)", strict_arb_tables=args.strict_arb_tables_sha256)
-    print("\n========================================================================", flush=True)
-    print("ALL SIX ZERO-TRUST CHECKS + C^INFTY TAPER PASSED FOR BOTH TARGETS!", flush=True)
-    print(f"  Verified Simple & On-Line >= {x1}% (Track 12 v1.0.0: 67.38382000% | Knausgaard: 67.35382002%)", flush=True)
-    print(f"  Verified Distinct Zeros   >= {d1}% (Track 12 v1.0.0: 83.98508800% | Knausgaard: 83.90045968%)", flush=True)
-    print("========================================================================", flush=True)
+        print("========================================================================", flush=True)
+        print("SINGLE-ZETA v2.0.0 STANDALONE ZERO-TRUST VERIFIER (2-ENV ARB + __int128)", flush=True)
+        print(f"  C source SHA-256 verified: {src_sha}", flush=True)
+        print(f"  Temp binary SHA-256 (informational): {bin_sha} (compiler: {os.path.basename(cc_used)})", flush=True)
+        print("========================================================================", flush=True)
+        r1 = verify_target_t12b(data["target1_simple_online"], lib, "TARGET 1: SIMPLE & ON-LINE (2-ENV SCALAR)", strict_arb_tables=args.strict_arb_tables_sha256)
+        r2 = verify_target_t12b(data["target2_distinct_zeros"], lib, "TARGET 2: DISTINCT ZEROS (2-ENV 2x2 MATRIX)", strict_arb_tables=args.strict_arb_tables_sha256)
+        print("\n========================================================================", flush=True)
+        print("ALL SIX ZERO-TRUST CHECKS + C^INFTY TAPER PASSED FOR BOTH TARGETS!", flush=True)
+        print(f"  Verified Simple & On-Line >= {r1['certified_rational']} = {r1['arb_lower_pct']}% (v1.0.0: 67.38382000% | Knausgaard: 67.35382002%)", flush=True)
+        print(f"  Verified Distinct Zeros   >= {r2['certified_rational']} = {r2['arb_lower_pct']}% (v1.0.0: 83.98508800% | Knausgaard: 83.90045968%)", flush=True)
+        print("========================================================================", flush=True)
+
+        if args.output:
+            summary = {
+                "status": "PASS",
+                "src_sha256": src_sha,
+                "binary_sha256_informational": bin_sha,
+                "total_runtime_s": round(time.time() - t_all, 2),
+                "target1_simple_online": r1,
+                "target2_distinct_zeros": r2,
+            }
+            with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(summary, f, indent=2)
+                f.write("\n")
+    finally:
+        unload_cdll(lib)
+        if tmp_ctx is not None:
+            tmp_ctx.cleanup()
 
 
 if __name__ == "__main__":

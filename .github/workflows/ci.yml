@@ -1,0 +1,43 @@
+name: Single-Zeta v2.0.0 Two-Envelope Verification CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v2.*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify-two-envelope-bounds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA256SUMS manifest before execution
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Compile freestanding C11 __int128 engine with -Wall -Wextra -Werror
+        run: |
+          clang --version || gcc --version
+          cc -O3 -Wall -Wextra -Werror -fPIC -shared -o /tmp/libfourier_audit_t12b.so src/fourier_audit_t12b.c
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pure 256-bit FLINT/Arb and NumPy
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install python-flint numpy
+
+      - name: Validate Two-Envelope Admissibility (q(t) = sin(pi t), Q_2 = q * q_tilde)
+        run: python -u scripts/validate_two_envelope_admissibility.py
+
+      - name: Run Standalone Zero-Trust 256-Bit Arb + __int128 C Verifier
+        run: python -u scripts/verify_certificate_t12b.py
+
+      - name: Confirm repository stays 100% clean (zero dirty writes)
+        run: sha256sum -c SHA256SUMS.txt

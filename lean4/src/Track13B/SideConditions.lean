@@ -2,32 +2,71 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.Real.Sqrt
-public import Track13.HuberInequality
+public import Track13B.HuberInequality
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Track 13 — Complete Side-Condition Elimination (Close Clusters, `m ≥ 3`, Off-Line Zeros)
+# Track 13B — Beurling-Selberg Large Sieve & Complete Side-Condition Elimination
 
-Machine-checked formalization of all three side-condition eliminations for Track 12:
-1. Close-cluster pair density (`s ≤ 3 * (s / 2)` for all `s ≥ 2`, i.e., `floor(s/2)/s ≥ 1/3`)
-   and exact Huber pair-surplus lemmas across ALL multiplicity pairs `(1, 1)`, `(1, 2)`, and
-   `(2, 2)` (both unclipped and clipped regimes) for `tau = 2` (Target 1) and `tau = 33/10`
-   (and arbitrary `tau ≥ 3`, Target 2).
-2. Higher-multiplicity (`m ≥ 3`) elimination at `tau = 33/10`, including BOTH the exact
-   unclipped `m = 3` surplus (`psi_(33/10)(3) - 7 = 2 ≥ 191/100`) and the unified all-`m ≥ 3`
-   bound `psi_(33/10)(m) - (3*m - 2) ≥ 191/100 + (36/10)*(m - 3) ≥ c1 + beta*(m - 1)`.
-3. Off-line zero elimination at `tau = 33/10` (`T_off ≥ D_off ≥ 0`, `2 * r_off ≤ D_off`)
-   proving `2*tau*T_off - r_off*tau^2 - (3*T_off - 2*D_off) ≥ (31/200)*D_off + (18/5)*(T_off - D_off)`.
+Machine-checked Lean v4.35.0 formalization of all Track 12B side-condition eliminations:
+1. **Beurling-Selberg Large Sieve Bounds (`M_bs = 28`, `delta = 19/25`):**
+   - Target 1: `C_LS = 161364729 / 100000000 ≤ 2 = tau` (zero Huber clipping on separated `m = 1` block).
+   - Target 2: `2 * C_LS = 2 * (77846649 / 50000000) ≤ 33 / 10 = tau` (zero Huber clipping on separated `{1, 2}` block).
+   - Operator-norm no-clipping lemmas proving `psi_tau tau x = x ^ 2` for every eigenvalue `x ≤ m_max * C_LS ≤ tau`.
+2. **Close-Cluster Separation Surpluses (`s ≥ 2`):**
+   - Exact pair-matching density `s ≤ 3 * (s / 2)` (`floor(s/2)/s ≥ 1/3`) and Huber pair-surplus
+     theorems across ALL multiplicity pairs `(1, 1)`, `(1, 2)`, and `(2, 2)` (both unclipped and clipped).
+3. **Higher-Multiplicity (`m ≥ 3` and `m ≥ 2`) Unclipped / Unified Dominance:**
+   - Exact unclipped `m = 3` surplus `psi_(33/10)(3) - 7 = 2 ≥ 191 / 100`, unified all-`m ≥ 3`
+     lower bound `191/100 + (36/10) * (m - 3)`, and full side-condition dominance `≥ c1 + beta * (m - 1)`.
+4. **Off-Line Zero Elimination (`tau = 2` and `tau = 33 / 10`):**
+   - Exact off-line surplus `(31/200) * D_off + (18/5) * (T_off - D_off)` and full dominance.
 -/
 
 @[expose] public section
 
-namespace Track13
+namespace Track13B
 
-/-! ### 1. Close-Cluster Pair Density (`s ≥ 2`) and Exact Huber Pair-Surplus Lemmas -/
+/-! ### 1. Exact Beurling-Selberg Large Sieve Constants & No-Clipping Lemmas (`M_bs = 28`, `delta = 19/25`) -/
+
+/-- Beurling-Selberg Large Sieve separation threshold `delta = 19 / 25 = 0.76`. -/
+def bs_delta : ℚ := 19 / 25
+
+/-- Beurling-Selberg Large Sieve trigonometric polynomial degree `M_bs = 28`. -/
+def bs_M : ℕ := 28
+
+/-- Track 12B Target 1 exact rational Beurling-Selberg Large Sieve constant `v_0 = C_LS`. -/
+def bs_t1_C_LS : ℚ := 161364729 / 100000000
+
+/-- Track 12B Target 2 exact rational Beurling-Selberg Large Sieve constant `v_0 = C_LS`. -/
+def bs_t2_C_LS : ℚ := 77846649 / 50000000
+
+/-- Track 12B Target 1 Large Sieve bound: `C_LS = 161364729 / 100000000 ≤ 2` (with exact surplus `38635271 / 100000000`). -/
+theorem bs_t1_large_sieve_le_two : bs_t1_C_LS ≤ 2 := by
+  norm_num [bs_t1_C_LS]
+
+/-- Track 12B Target 2 Large Sieve bound: `2 * C_LS = 77846649 / 25000000 ≤ 33 / 10` (with exact surplus `4653351 / 25000000`). -/
+theorem bs_t2_two_large_sieve_le_tau : 2 * bs_t2_C_LS ≤ 33 / 10 := by
+  norm_num [bs_t2_C_LS]
+
+/-- Large Sieve No-Clipping Lemma (Scalar / Target 1):
+    When every separated-block eigenvalue `x` satisfies `x ≤ C_LS` and `C_LS ≤ tau`,
+    Huber clipping is identically inactive: `psi_tau tau x = x ^ 2`. -/
+theorem large_sieve_no_clipping_scalar {tau C_LS x : ℝ}
+    (hLS : C_LS ≤ tau) (hx : x ≤ C_LS) : psi_tau tau x = x ^ 2 :=
+  psi_tau_eq_sq (le_trans hx hLS)
+
+/-- Large Sieve No-Clipping Lemma (`2x2` Matrix / Target 2):
+    When every separated `{1, 2}`-block eigenvalue `x` satisfies `x ≤ 2 * C_LS` and `2 * C_LS ≤ tau`,
+    Huber clipping is identically inactive: `psi_tau tau x = x ^ 2`. -/
+theorem large_sieve_no_clipping_matrix2x2 {tau C_LS x : ℝ}
+    (hLS : 2 * C_LS ≤ tau) (hx : x ≤ 2 * C_LS) : psi_tau tau x = x ^ 2 :=
+  psi_tau_eq_sq (le_trans hx hLS)
+
+/-! ### 2. Close-Cluster Pair Density (`s ≥ 2`) and Exact Huber Pair-Surplus Lemmas -/
 
 /-- Exact natural-number close-cluster matching density: for every cluster size `s ≥ 2`,
     `s ≤ 3 * (s / 2)` (so disjoint adjacent pairs cover at least `1/3` of the cluster size). -/
@@ -98,7 +137,7 @@ theorem close_pair_22_surplus_unclipped {tau r : ℝ}
 
 /-- `(2, 2)` close-pair Huber surplus (CLIPPED regime `tau < 2 + 2*|r|`, `tau ≥ 2`):
     exact clipped surplus satisfies `≥ 2 * (tau - 2)^2`.
-    At `tau = 33/10`, `2 * (13/10)^2 = 169/50 = 3.38 > 2 ≥ 2 * r^2`! -/
+    At `tau = 33/10`, `2 * (13/10)^2 = 169/50 = 3.38 > 2 ≥ 2 * r^2`. -/
 theorem close_pair_22_surplus_clipped_exact {tau r : ℝ}
     (hτ : 2 ≤ tau) (hclip : tau < 2 + 2 * |r|) :
     2 * (tau - 2) ^ 2 ≤
@@ -140,7 +179,7 @@ theorem close_cluster_total_surplus {s : ℕ} (hs : 2 ≤ s) {r_min : ℝ} :
   have hnat : (s : ℝ) ≤ 3 * ((s / 2 : ℕ) : ℝ) := by exact_mod_cast cluster_pair_density_nat s hs
   nlinarith [sq_nonneg r_min]
 
-/-! ### 2. Higher-Multiplicity (`m ≥ 3`) Elimination at `tau = 33 / 10` -/
+/-! ### 3. Higher-Multiplicity (`m ≥ 3` and `m ≥ 2`) Unclipped / Unified Dominance -/
 
 /-- Exact unclipped `m = 3` surplus at `tau = 33/10`:
     `psi_(33/10)(3) - (3 * 3 - 2) = 9 - 7 = 2 ≥ 191 / 100` (strictly conservative by `+9/100`). -/
@@ -185,7 +224,7 @@ theorem target1_higher_mult_elimination (m : ℕ) (hm : 2 ≤ m) :
   have hlin := psi_tau_ge_linear 2 (m : ℝ)
   linarith
 
-/-! ### 3. Off-Line Zero Elimination (`tau = 2` and `tau = 33 / 10`) -/
+/-! ### 4. Off-Line Zero Elimination (`tau = 2` and `tau = 33 / 10`) -/
 
 /-- Target 1 (`tau = 2`) off-line zero elimination:
     Whenever `D_off ≤ T_off` and `2 * r_off ≤ D_off`,
@@ -219,4 +258,4 @@ theorem offline_zero_elimination {c1 beta T_off D_off r_off : ℝ}
     mul_le_mul_of_nonneg_right hb (sub_nonneg.mpr hTD)
   linarith
 
-end Track13
+end Track13B
