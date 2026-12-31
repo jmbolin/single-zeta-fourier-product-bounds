@@ -1,0 +1,371 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\phat}{\widehat{p}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\op}{\mathrm{op}}
+
+\title{\textbf{Unconditional Lower Bounds on Simple On-Line and Distinct Zeros of the Riemann Zeta Function via All-$\R$ Matrix-Valued Fourier Product-Ansatz Certificates}}
+
+\author{Jason Matthew Bolin\thanks{ORCID: \href{https://orcid.org/0009-0003-6792-0370}{0009-0003-6792-0370}. Release v1.0.0 (Apache-2.0). Passed two independent automated hostile audits (Track~11R and Track~12R) plus deterministic Lean~v4.35.0 kernel verification across 51 theorems; pending external human peer review.}\\
+\small JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida, USA}
+
+\date{December 31, 2026 \quad (Release v1.0.0)}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We establish two improved unconditional lower bounds for the non-trivial zeros of the single Riemann zeta function $\zeta(s)$, without assuming the Riemann Hypothesis (RH), any zero-density hypothesis, or any unproven prime-side Large Sieve estimate. Letting $N(T)$ count non-trivial zeros with $0 < \operatorname{Im}(\rho) \le T$ with multiplicity, $N_{\mathrm{on}}^{(1)}(T)$ count simple zeros on $\operatorname{Re}(\rho) = \tfrac{1}{2}$, and $N_{\mathrm{dist}}(T)$ count distinct non-trivial zeros without multiplicity, we prove unconditionally that
+\[
+  \liminf_{T \to \infty} \frac{N_{\mathrm{on}}^{(1)}(T)}{N(T)} \ge \frac{3369191}{5000000} = 67.38382000\%,
+  \qquad
+  \liminf_{T \to \infty} \frac{N_{\mathrm{dist}}(T)}{N(T)} \ge \frac{1312267}{1562500} = 83.98508800\%.
+\]
+These strictly improve the October~6, 2026 unconditional bounds of Knausgaard~\cite{Knausgaard2026b} ($1669159/2478195 = 67.35382002\%$ and $1645064/1960733 = 83.90045968\%$) by $+0.030000$ percentage points and $+0.084628$ percentage points ($+0.08462832\,\mathrm{pp}$ for the exact certified rational $1312267/1562500$, and $+0.08462875\,\mathrm{pp}$, rounded $+0.084629\,\mathrm{pp}$, for the pure $256$-bit Arb lower endpoint $83.98508843\%$), respectively.
+
+For simple on-line zeros, we combine direct zero-aliasing optimization of a $10$-harmonic rational kernel $p_S(t)$ with a $28$-term Beurling--Selberg Large Sieve ($\delta = 19/25$) and a scalar all-$\R$ Fourier product ansatz on a fine lattice ($\omega = 1/24$, $K = 384$, $A_{\max} = 17$). For distinct zeros, we introduce the exact \textbf{$2 \times 2$ Matrix-Valued All-$\R$ Fourier Product-Ansatz Theorem} (Theorem~\ref{thm:matrix_ansatz}), lifting the spatial minorant directly to a symmetric $2 \times 2$ positive-semidefinite spectral density $D(\alpha) \succeq 0$ with $G_{ab}(u) = |\phat(u)|^2 B_{ab}(u)$ obeying $B_{11} \le 1$, $B_{12} \le 2$, and $B_{22} \le 4$ on all of $\R$ in only $3(K+1)$ variables. Every continuous inequality is certified from exact rational coefficients using pure $256$-bit FLINT/Arb interval arithmetic, an explicit Gevrey-$2$ $C_c^\infty$ interior-support taper ($\varepsilon = 10^{-12}$), and a freestanding zero-float \texttt{\_\_int128} C11 engine employing a wrapping-free $2$-endpoint affine Taylor, PSD-cone concavity, and Gershgorin $E_2$ Sylvester verification kernel. Both certificates pass an independent zero-shared-code adversarial audit (Track~12R), and all algebraic, matrix-trace Huber, Sylvester/Gershgorin, side-condition, and rational certificate reductions are machine-checked in Lean~v4.35.0 with Mathlib (\texttt{56a00585}) across $51$ theorems with zero \texttt{sorry}, zero global axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Introduction and Historical Progression}
+
+Understanding the proportion of simple critical-line zeros and distinct zeros of the Riemann zeta function $\zeta(s)$ is a central benchmark in analytic number theory. Following Montgomery's 1973 pair-correlation theorem~\cite{Montgomery1973} (originally conditional on RH), Baluyot, Goldston, Suriajaya, and Turnage-Butterbaugh~\cite{BGSTB2024} established an unconditional trace framework for the compressed Weil operator $A = P_T^{1/2} W_\zeta P_T^{1/2}$ of $\zeta(s)$.
+
+In August and September 2026, Alp\"oge and Furman~\cite{AlpogeFurman2026} and Lamzouri~\cite{Lamzouri2026} combined this unconditional compressed Weil operator with a Huber-clipped two-sector inequality to prove $N_{\mathrm{on}}^{(1)}(T)/N(T) \ge 67.25007037\%$ and $N_{\mathrm{dist}}(T)/N(T) \ge 83.62503518\%$. Knausgaard~\cite{Knausgaard2026a,Knausgaard2026b} subsequently incorporated local cluster separation, Beurling--Selberg Large Sieve operator bounds, and Fourier pair-energy minorants to raise the unconditional records to $67.35382002\%$ and $83.90045968\%$. Table~\ref{tab:history} summarizes this progression together with the present results.
+
+\begin{table}[htbp]
+\centering
+\caption{Unconditional lower bounds for single $\zeta(s)$ (zero RH).}
+\label{tab:history}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Reference / Milestone & Simple \& On-Line ($N_{\mathrm{on}}^{(1)}/N$) & Distinct ($N_{\mathrm{dist}}/N$) \\
+\midrule
+Alp\"oge--Furman / Lamzouri (Aug--Sep 2026)~\cite{AlpogeFurman2026,Lamzouri2026} & $67.25007037\%$ & $83.62503518\%$ \\
+Knausgaard (Sep 2026, zero LS)~\cite{Knausgaard2026a} & --- & $83.69928814\%$ \\
+Knausgaard (Oct 6, 2026)~\cite{Knausgaard2026b} & $\frac{1669159}{2478195} = 67.35382002\%$ & $\frac{1645064}{1960733} = 83.90045968\%$ \\
+Track 11 Scalar Benchmark (Dec 31, 2026) & $\frac{67374093}{100000000} = 67.37409300\%$ & $\frac{20977539}{25000000} = 83.91015600\%$ \\
+\textbf{This Work (Release v1.0.0)} & $\mathbf{\frac{3369191}{5000000} = 67.38382000\%}$ & $\mathbf{\frac{1312267}{1562500} = 83.98508800\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{AI-Assisted Engineering Disclosure and Publication Gate.}
+Mathematical optimization, formulation of Theorem~\ref{thm:matrix_ansatz}, freestanding C11 \texttt{\_\_int128} kernel engineering, zero-shared-code adversarial auditing, and Lean~v4.35.0 proof scripting were conducted by the author with AI assistance (Google Gemini and Antigravity agent orchestration). No claim depends on trusting an AI system or floating-point solver: every numerical inequality is deterministically certified from exact rational data by pure $256$-bit FLINT/Arb and zero-float \texttt{\_\_int128} C11 code, cross-audited by an independent zero-shared-code suite, and all algebraic, spectral, side-condition, and rational reductions are verified by the Lean~v4.35.0 kernel. This release has passed two independent automated hostile audits (Track~11R and Track~12R) plus Lean~v4.35.0 kernel verification, and is pending external human peer review.
+
+\section{Unconditional Montgomery Input, Dyadic Unfolding, and Gevrey-2 Smoothing}
+
+Our sole analytic number-theoretic input is the unconditional Montgomery pair-correlation trace identity for the compressed Weil operator $A = P_T^{1/2} W_\zeta P_T^{1/2}$ of $\zeta(s)$~\cite{BGSTB2024,AlpogeFurman2026,Lamzouri2026}. For every smooth, even, nonnegative profile $p \in C_c^\infty((-1/2, 1/2))$ normalized by $\int_{-1/2}^{1/2} p(t)\,dt = 1$ with $w = \sqrt{p} \in C_c^\infty((-1/2, 1/2))$,
+\begin{equation}\label{eq:montgomery_trace}
+  \tr(A) = N(T)(1 + o(1)), \qquad \frac{\tr(A^2)}{N(T)} = J_1[p] + o(1) \qquad (T \to \infty),
+\end{equation}
+where
+\begin{equation}\label{eq:J1_def}
+  J_1[p] := \int_{-1/2}^{1/2} p(t)^2\,dt + \int_{-1/2}^{1/2} \int_{-1/2}^{1/2} p(s) p(t) |s - t|\,ds\,dt.
+\end{equation}
+
+\subsection{Dyadic $[T, 2T]$ Flat-Top Unfolding and Exterior Hilbert--Schmidt Split}
+
+We work on the dyadic window $[T, 2T]$ with unfolding scale $L = \log(T/(2\pi))$ and rescaled ordinates $y_j = \frac{L}{2\pi} \gamma_j$. By the Riemann--von Mangoldt formula,
+\[
+  N(2T) - N(T) = \frac{T}{2\pi}\bigl(\log(T/(2\pi)) + 2\log 2 - 1\bigr) + O(\log T).
+\]
+Since $2\log 2 - 1 = +0.386294 > 0$, the unfolded span $y_{\max} - y_{\min} \le \frac{T}{2\pi}\log(T/(2\pi))$ is strictly smaller than $N(2T) - N(T)$ for all large $T$, and dyadic summation converts any dyadic $\liminf$ proportion bound directly into a cumulative $[0, T]$ bound.
+
+Fix a smooth flat-top window $\eta \in C_c^\infty(\R)$ with $0 \le \eta \le 1$, $\supp(\eta) \subset [T - \Delta, 2T + \Delta]$, and $\eta(\gamma) = 1$ on $[T + \Delta/2, 2T - \Delta/2]$, choosing the collar width $\Delta := T / \log T$. Split $A = A_{\mathrm{box}} + A_{\mathrm{ext}}$, where $A_{\mathrm{box}}$ restricts to zeros with $\gamma \in [T - \Delta, 2T + \Delta]$. For a Gevrey-$2$ amplitude $w_\varepsilon \in G_c^2((-1/2, 1/2))$, the Fourier--Laplace transform satisfies $|\widehat{w_\varepsilon}(u + i y)| \le C_m \exp(-c |u|^{1/2})$ uniformly on $|y| \le 1/2$, whence the exterior tail obeys
+\[
+  \|A_{\mathrm{ext}}\|_{\HS} = O(T^{-500}).
+\]
+Thus $A_{\mathrm{box}}$ is strictly finite-rank with $\tr(A_{\mathrm{box}}) = \tr(A) + O(T^{-499})$ and $\tr(A_{\mathrm{box}}^2) = \tr(A^2) + O(T^{-499})$, ensuring finite positive index $r_2 < \infty$ in the two-sector inequality. On the flat-top interior $[T + \Delta, 2T - \Delta]$, Cauchy contour shifting yields $\operatorname{Re}\langle v_{1 - \overline{\rho}}, v_\rho \rangle = 1 + O(T^{-1000})$ for every off-line zero $\rho = \tfrac{1}{2} + \delta + i\gamma$. On the transition collars $[T - \Delta, T + \Delta] \cup [2T - \Delta, 2T + \Delta]$, Plancherel's theorem gives $|\operatorname{Re}\langle v_{1 - \overline{\rho}}, v_\rho \rangle - \eta(\gamma)| = O(T^{(1-\varepsilon)/2}/\Delta) = O(T^{-1/2}) \to 0$. Placing all collar zeros into the secondary sector $A_2$ inside $A_{\mathrm{box}}$ incurs $O(N_{\mathrm{collar}}) = O(N(T)/\log T) = o(N(T))$ with zero assumption on any $T_2 / r_2$ ratio.
+
+\subsection{Explicit Gevrey-2 Interior-Support Smoothing ($\chi_\varepsilon = \psi_\varepsilon^2$)}
+
+Because optimal profiles $p(t)$ on $[-1/2, 1/2]$ have strictly positive endpoint jumps ($p_S(1/2) \ge 0.768942 > 0$, $p_D(1/2) \ge 0.685174 > 0$), we smooth $p$ inside $(-1/2, 1/2)$ using an even Gevrey-$2$ cutoff $\psi_\varepsilon \in G_c^2((-1/2, 1/2))$ with $0 \le \psi_\varepsilon \le 1$, $\psi_\varepsilon(t) = 1$ on $[-(1-2\varepsilon)/2, (1-2\varepsilon)/2]$, and $\psi_\varepsilon(t) = 0$ outside $[-(1-\varepsilon)/2, (1-\varepsilon)/2]$. Setting
+\[
+  \chi_\varepsilon(t) := \psi_\varepsilon(t)^2, \qquad p_\varepsilon(t) := C_\varepsilon p(t) \chi_\varepsilon(t), \qquad C_\varepsilon := \biggl(\int_{-1/2}^{1/2} p(t)\chi_\varepsilon(t)\,dt\biggr)^{-1},
+\]
+makes the square-root amplitude $w_\varepsilon(t) := \sqrt{p_\varepsilon(t)} = \sqrt{C_\varepsilon p(t)}\,\psi_\varepsilon(t)$ manifestly Gevrey-$2$ across the support boundary without square-root regularity loss.
+
+\begin{lemma}[Gevrey-$2$ Interior-Support Perturbation Bounds]\label{lem:gevrey}
+Let $p_{\max} \ge \sup_{t \in [0, 1/2]} p(t)$ and $l_1 := 2\varepsilon p_{\max}$. Whenever $0 < l_1 < \tfrac{1}{2}$, define $E_1 := \frac{2 l_1}{1 - l_1}$. Then:
+\begin{enumerate}
+  \item $\|p_\varepsilon - p\|_1 \le E_1$ and $p_\varepsilon(t) - p(t) \le \frac{p_{\max} l_1}{1 - l_1}$ on $[-1/2, 1/2]$;
+  \item $|\widehat{p_\varepsilon}(u) - \phat(u)| \le E_1$ for all $u \in \R$, with $\widehat{p_\varepsilon}(0) = \phat(0) = 1$ exact;
+  \item $|J_1[p_\varepsilon] - J_1[p]| \le (2 p_{\max} + 1) E_1 (1 + l_1)$;
+  \item $\|P_{2,\varepsilon} - P_2\|_\infty \le E_1 \cdot \frac{2 p_{\max}}{1 - l_1}$, where $P_{2,\varepsilon} = p_\varepsilon * p_\varepsilon \ge 0$ satisfies $\supp(P_{2,\varepsilon}) \subset [-(1-\varepsilon), 1-\varepsilon] \subset [-1, 1]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The removed mass $m_{\mathrm{drop}} = \int p(1 - \chi_\varepsilon) \le 2\varepsilon p_{\max} = l_1 < \tfrac{1}{2}$ yields $1 \le C_\varepsilon = (1 - m_{\mathrm{drop}})^{-1} \le (1 - l_1)^{-1}$. Since $\int p_\varepsilon = \int p = 1$, we have $\|p_\varepsilon - p\|_1 = 2\int (p_\varepsilon - p)_+ \le 2(C_\varepsilon - 1) \le E_1$, proving (1) and (2). For (3), $\|p_\varepsilon + p\|_\infty \le p_{\max}(2 - l_1)/(1 - l_1)$, while by evenness of $p_\varepsilon + p$ and the identity $|s - t| + |s + t| = 2\max(|s|, |t|) \le 1$ on $[-1/2, 1/2]$,
+\[
+  \int_{-1/2}^{1/2} \bigl(p_\varepsilon(t) + p(t)\bigr)|s - t|\,dt
+  = \int_0^{1/2} \bigl(p_\varepsilon(t) + p(t)\bigr)\bigl(|s - t| + |s + t|\bigr)\,dt
+  \le \int_0^{1/2} \bigl(p_\varepsilon(t) + p(t)\bigr)\,dt = 1.
+\]
+Hence $|J_1[p_\varepsilon] - J_1[p]| \le E_1\bigl(p_{\max}\frac{2 - l_1}{1 - l_1} + 1\bigr) \le (2 p_{\max} + 1) E_1 (1 + l_1)$ for every $0 < l_1 < \tfrac{1}{2}$. Claim (4) follows from Young's inequality $\|p_\varepsilon * p_\varepsilon - p * p\|_\infty = \|(p_\varepsilon - p)*(p_\varepsilon + p)\|_\infty \le \|p_\varepsilon - p\|_1 \|p_\varepsilon + p\|_\infty$.
+\end{proof}
+
+\section{Huber-Clipped Two-Sector Inequality, Beurling--Selberg Large Sieve, and Close Clusters}
+
+For $\tau > 0$, define the convex $C^1$ Huber-clipped quadratic function
+\[
+  \psi_\tau(\mu) := \begin{cases} \mu^2, & \mu \le \tau, \\ 2\tau\mu - \tau^2, & \mu > \tau. \end{cases}
+\]
+
+\begin{proposition}[Huber Two-Sector Inequality and Davis--Bhatia Superadditivity]\label{prop:huber}
+For any finite-rank positive semidefinite $A_1 \succeq 0$ and finite-rank Hermitian $A_2$ with trace $T_2 = \tr(A_2)$ and positive index $r_2$, and any $\tau > 0$,
+\[
+  \tr\bigl((A_1 + A_2)^2\bigr) \ge \tr(\psi_\tau(A_1)) + 2\tau T_2 - r_2 \tau^2.
+\]
+Moreover, for any finite family of finite-rank positive semidefinite operators $\{X_r\}_{r=1}^m$, block-pinching yields $\tr\bigl(\psi_\tau(\sum_{r=1}^m X_r)\bigr) \ge \sum_{r=1}^m \tr(\psi_\tau(X_r))$.
+\end{proposition}
+
+\subsection{All-$\R$ Beurling--Selberg Large Sieve ($M_{\mathrm{bs}} = 28$)}
+
+Given $\delta > 0$, integer $M_{\mathrm{bs}} = 28$, $h = \delta / M_{\mathrm{bs}}$, and rational coefficients $\{v_j\}_{j=0}^{M_{\mathrm{bs}}-1}$, define
+\[
+  T(u) := v_0 + 2\sum_{j=1}^{M_{\mathrm{bs}}-1} v_j \cos(2\pi j u), \qquad
+  M_{\mathrm{BS}}(t) := h\,\sinc^2(h t)\,T(h t),
+\]
+where $\sinc(x) = \sin(\pi x)/(\pi x)$. Because $h\,\sinc^2(h t)$ is the Fourier transform of $(1 - |\xi|/h)_+$, $\widehat{M_{\mathrm{BS}}}(\xi) = 0$ identically for $|\xi| \ge M_{\mathrm{bs}} h = \delta$, and $\widehat{M_{\mathrm{BS}}}(0) = v_0 =: C_{\mathrm{LS}}$~\cite{Vaaler1985}. Certifying $T(u) > 0$ and $M_{\mathrm{BS}}(t) > p(t)$ on $[0, 1/2]$ implies $M_{\mathrm{BS}}(t) \ge p(t)$ on all of $\R$. On any $\delta$-separated set $S$ with multiplicities $m_j \le m_{\max}$, all off-diagonal terms $\widehat{M_{\mathrm{BS}}}(z_i - z_j)$ vanish, yielding $\|A_S\|_{\op} \le m_{\max} C_{\mathrm{LS}}$. Whenever $m_{\max} C_{\mathrm{LS}} \le \tau$, Huber clipping never activates on $A_S$, giving the exact energy
+\[
+  \tr(\psi_\tau(A_S)) = \tr(A_S^2) = \sum_{j \in S} m_j^2 + \sum_{\substack{i, j \in S \\ i \ne j}} m_i m_j |\phat(z_i - z_j)|^2.
+\]
+
+\subsection{Maximal $\delta$-Connected Close-Cluster Partition}
+
+Partition all non-isolated low-multiplicity critical-line zeros into maximal $\delta$-connected components $C_r$ of size $s_r \ge 2$, and extract $\lfloor s_r / 2 \rfloor$ disjoint adjacent pairs $(z_{2q-1}, z_{2q})$ with $|z_{2q} - z_{2q-1}| < \delta$. Let $r_{\min}(\delta) := \min_{u \in [0, \delta]} |\phat(u)|$. For any pair with $|r| \ge r_{\min}(\delta)$:
+\begin{itemize}
+  \item $(1, 1)$ pair ($\tau \ge 2$): eigenvalues $1 \pm |r| \le 2 \le \tau$, surplus $2 r^2 \ge 2 r_{\min}^2$;
+  \item $(1, 2)$ pair ($\tau \ge 3$): eigenvalues $(3 \pm \sqrt{1 + 8 r^2})/2 \le 3 \le \tau$, surplus $4 r^2 \ge 2 r_{\min}^2$;
+  \item $(2, 2)$ pair ($\tau \ge 3$): eigenvalues $2 \pm 2|r|$; surplus is $8 r^2 \ge 2 r_{\min}^2$ when $2 + 2|r| \le \tau$, and $4 r^2 + 4(\tau - 2)|r| - (\tau - 2)^2 \ge 2(\tau - 2)^2 \ge 2 \ge 2 r_{\min}^2$ when $2 + 2|r| > \tau$ (at $\tau = 3.30$, $2(\tau - 2)^2 = 169/50 = 3.38$).
+\end{itemize}
+Because $\lfloor s/2 \rfloor / s \ge 1/3$ for every integer $s \ge 2$, every zero in every close cluster contributes excess spectral energy at least $\frac{2}{3} r_{\min}(\delta)^2$.
+
+\section{All-$\R$ Scalar and $2 \times 2$ Matrix-Valued Fourier Product-Ansatz Theorems}
+
+For $p(t) = \sum_{j=0}^J a_j \cos(w_j t)$ on $[-1/2, 1/2]$, its autoconvolution $P_2(\alpha) = (p * p)(\alpha)$ is even, supported on $[-1, 1]$, and on $(0, 1)$ equals
+\[
+  P_2(\alpha) = \frac{1}{2}\sum_{i=0}^J \sum_{j=0}^J a_i a_j \bigl[T(w_i + w_j, w_i - w_j; \alpha) + T(w_i - w_j, w_i + w_j; \alpha)\bigr],
+\]
+where $T(A, r; \alpha) := \cos(A\alpha) f(r, 1 - \alpha)$ with $f(0, L) = L$ and $f(r, L) = \sin(r L)/r$ for $r \ne 0$, admitting unified derivatives $f_\alpha = -\cos(r L)$ and $f_{\alpha\alpha} = -r\sin(r L)$. Integrating $\phat(u) = \int_{-1/2}^{1/2} p(t)\cos(2\pi u t)\,dt$ by parts once for $|u| \ge 1$ and using $|\phat(u)| \le 1 \le 2/(1 + |u|)$ for $|u| < 1$ yields the universal decay bound
+\begin{equation}\label{eq:Cp}
+  |\phat(u)| \le \frac{C_p}{1 + |u|} \quad \text{for all } u \in \R, \qquad
+  C_p := 2 + \frac{2|p(1/2)| + \|p'\|_1}{\pi}.
+\end{equation}
+
+\begin{theorem}[Scalar All-$\R$ Fourier Product-Ansatz Lower Bound (Theorem 2.2)]\label{thm:scalar_ansatz}
+Fix an even nonnegative normalized kernel $p$ on $[-1/2, 1/2]$, $\omega = 1/N_{\mathrm{div}}$, $A_{\max} = K\omega + 1$, and real coefficients $\{b_k\}_{k=0}^K$ defining $B(u) := b_0 + 2\sum_{k=1}^K b_k \cos(2\pi k \omega u)$, $g(u) := |\phat(u)|^2 B(u)$, and $\Delta(\alpha) := b_0 P_2(\alpha) + \sum_{k=1}^K b_k [P_2(\alpha - k\omega) + P_2(\alpha + k\omega)]$. If $B(\theta) \le 1$ on $[0, \pi]$, $\Delta(\alpha) \ge 0$ on $[0, A_{\max} - \omega]$, and $b_K > 0$, then for every $\rho > 0$, $N > 0$, and finite $\delta$-separated $S \subset [0, N]$,
+\[
+  \sum_{\substack{i, j \in S \\ i \ne j}} |\phat(z_i - z_j)|^2 + \bigl(\rho^2 \Delta(0)\bigr) N \ge \bigl(2\rho \Delta(0) - g(0)\bigr)|S| - O(1 + \log(1 + N)).
+\]
+\end{theorem}
+
+\begin{theorem}[$2 \times 2$ Matrix-Valued All-$\R$ Fourier Product-Ansatz Theorem (Theorem 2.3)]\label{thm:matrix_ansatz}
+Fix an even nonnegative normalized kernel $p$ on $[-1/2, 1/2]$, $\omega = 1/N_{\mathrm{div}}$, $A_{\max} = K\omega + 1$, and three real cosine polynomials
+\[
+  B_{ab}(u) := b_0^{(ab)} + 2\sum_{k=1}^K b_k^{(ab)} \cos(2\pi k \omega u), \qquad (a, b) \in \{(1, 1), (1, 2), (2, 2)\},
+\]
+with $B_{21} := B_{12}$. Define $G_{ab}(u) := |\phat(u)|^2 B_{ab}(u)$ and the symmetric $2 \times 2$ matrix $D(\alpha) = (\Delta_{ab}(\alpha))_{a, b \in \{1, 2\}}$ via
+\[
+  \Delta_{ab}(\alpha) := b_0^{(ab)} P_2(\alpha) + \sum_{k=1}^K b_k^{(ab)} \bigl[P_2(\alpha - k\omega) + P_2(\alpha + k\omega)\bigr].
+\]
+Suppose:
+\begin{enumerate}
+  \item \emph{(All-$\R$ Entrywise Bounds)} $B_{11}(\theta) \le 1$, $B_{12}(\theta) \le 2$, and $B_{22}(\theta) \le 4$ for all $\theta \in [0, \pi]$;
+  \item \emph{(Interior $2 \times 2$ Positive Definiteness)} $\Delta_{11}(\alpha) > 0$, $\Delta_{22}(\alpha) > 0$, and $\Delta_{11}(\alpha)\Delta_{22}(\alpha) - \Delta_{12}(\alpha)^2 > 0$ for all $\alpha \in [0, A_{\max} - \omega]$;
+  \item \emph{(Analytic Terminal Tail)} $b_K^{(11)} > 0$, $b_K^{(22)} > 0$, and $b_K^{(12)} = 0$.
+\end{enumerate}
+Then for every $\rho = (\rho_1, \rho_2)^T \in \R^2$, every $N > 0$, and every finite $\delta$-separated set $S \subset [0, N]$ with multiplicities $m_j \in \{1, 2\}$ ($N_a := |\{j \in S : m_j = a\}|$), setting
+\begin{align*}
+  \lambda &:= \rho_1^2 \Delta_{11}(0) + 2\rho_1 \rho_2 \Delta_{12}(0) + \rho_2^2 \Delta_{22}(0), \\
+  c_1 &:= 2(\rho_1 \Delta_{11}(0) + \rho_2 \Delta_{12}(0)) - G_{11}(0), \\
+  c_2 &:= 2(\rho_1 \Delta_{12}(0) + \rho_2 \Delta_{22}(0)) - G_{22}(0), \qquad \beta := c_2 - c_1,
+\end{align*}
+we have unconditionally
+\[
+  \sum_{\substack{i, j \in S \\ i \ne j}} m_i m_j |\phat(z_i - z_j)|^2 + \lambda N \ge c_1 N_1 + c_2 N_2 - E_{\mathrm{bdry}}(N),
+\]
+where $|E_{\mathrm{bdry}}(N)| \le C(p, B, \rho, \delta)(1 + \log(1 + N)) = o(N)$.
+\end{theorem}
+
+\begin{proof}
+By evenness and $(1/\omega)$-periodicity of $B_{ab}$, Condition~1 gives $B_{ab}(u) \le a b$ for all $u \in \R$. Multiplying by $|\phat(u)|^2 \ge 0$ gives $G_{ab}(u) \le a b |\phat(u)|^2$ on all of $\R$ regardless of the sign of $B_{ab}(u)$. On $[0, A_{\max} - \omega]$, Condition~2 and Sylvester's criterion yield $D(\alpha) \succ 0$. On $[A_{\max} - \omega, A_{\max}]$, every $0 \le k \le K - 1$ satisfies $\alpha - k\omega \ge 1$ and $\alpha + k\omega \ge 1$, so only $k = K$ survives: $D(\alpha) = P_2(\alpha - K\omega)\diag(b_K^{(11)}, b_K^{(22)}) \succeq 0$ analytically by Condition~3 and $P_2 \ge 0$. By evenness, $D \in C_c(\R; \mathcal{S}_+^2)$ is Hermitian PSD on $\C^2$ everywhere on $\R$.
+
+Set $\mu_a := \sum_{m_j = a} \delta_{z_j}$, $f_{N, a}(x) := \rho_a \mathbf{1}_{[0, N]}(x)$, and $v(\alpha) := (\widehat{\mu_1}(\alpha) - \widehat{f_{N, 1}}(\alpha), \widehat{\mu_2}(\alpha) - \widehat{f_{N, 2}}(\alpha))^T \in \C^2$. Applying Fubini--Parseval to $0 \le \int_{-A_{\max}}^{A_{\max}} v(\alpha)^* D(\alpha) v(\alpha)\,d\alpha$ yields
+\begin{align*}
+  0 \le \sum_{a, b \in \{1, 2\}} \Biggl[
+    &\sum_{m_i = a} \sum_{m_j = b} G_{ab}(z_i - z_j)
+    - \rho_b \sum_{m_i = a} \int_0^N G_{ab}(z_i - x)\,dx \\
+    &- \rho_a \sum_{m_j = b} \int_0^N G_{ab}(x - z_j)\,dx
+    + \rho_a \rho_b \int_0^N \int_0^N G_{ab}(x - y)\,dx\,dy
+  \Biggr].
+\end{align*}
+Because $\{i : m_i = 1\}$ and $\{j : m_j = 2\}$ are strictly disjoint, the diagonal $i = j$ occurs exclusively in $(a, b) = (1, 1)$ and $(2, 2)$, contributing $G_{11}(0) N_1 + G_{22}(0) N_2$ with zero $G_{12}(0)$ term, while the off-diagonal sum satisfies $\sum_{i \ne j} G_{m_i, m_j}(z_i - z_j) \le \sum_{i \ne j} m_i m_j |\phat(z_i - z_j)|^2$. With $M_{B_{ab}} := |b_0^{(ab)}| + 2\sum_{k=1}^K |b_k^{(ab)}|$,~\eqref{eq:Cp} gives $|G_{ab}(u)| \le M_{B_{ab}} C_p^2 / (1 + |u|)^2$. For each $z_j \in [0, N]$, $|\int_0^N G_{ab}(z_j - x)\,dx - \Delta_{ab}(0)| \le M_{B_{ab}} C_p^2 [(1 + z_j)^{-1} + (1 + N - z_j)^{-1}]$; summing over $\delta$-separated $z_j \in [0, N]$ yields $O(1 + \log(1 + N))$, and likewise $\int_0^N \int_0^N G_{ab}(x - y)\,dx\,dy = N\Delta_{ab}(0) + O(1 + \log(1 + N))$. Grouping terms using $\Delta_{21}(0) = \Delta_{12}(0)$ completes the proof.
+\end{proof}
+
+\begin{remark}[Vandermonde Gauge Nullspace and Universal Optimal $\rho$]
+Multi-channel sums $\sum_{r=1}^R \Delta_r(\alpha)(a_r a_r^T)$ with $R \ge 4$ rays in the $3$-dimensional space $\mathcal{S}^2$ admit exact Vandermonde nullvectors (such as $(+1, -3, +3, -1)$ on $t = (1/2, 1, 3/2, 2)$), enabling opposite-sign cancellation at the zeros of $\phat(u)$. Theorem~\ref{thm:matrix_ansatz} captures the entire $R = \infty$ PSD cone in $3(K+1)$ variables. Maximizing $(2d - 1)c_1 + (1 - d)c_2 - \lambda$ over $\rho \in \R^2$ yields the universal optimum $\rho_1 = 2d - 1$, $\rho_2 = 1 - d$, independent of $D(0)$.
+\end{remark}
+
+\begin{corollary}[Master Unconditional Proportion Bounds (Corollary 2.4)]\label{cor:master}
+\begin{enumerate}
+  \item \emph{(Target 1: Simple and On-Line Zeros, $\tau = 2$, $m_{\max} = 1$)} If $C_{\mathrm{LS}} \le 2$, $c_1 < 1$, and $\frac{2}{3} r_{\min}(\delta)^2 \ge c_1$, then
+  \[
+    \liminf_{T \to \infty} \frac{N_{\mathrm{on}}^{(1)}(T)}{N(T)} \ge \frac{2 - J_1[p] - \lambda}{1 - c_1}.
+  \]
+  \item \emph{(Target 2: Distinct Zeros, $\tau = 33/10$, $m_{\max} = 2$)} If $2 C_{\mathrm{LS}} \le \tau$, $\tau \ge 3$, $\beta = c_2 - c_1 \ge 0$, $2 - c_1 + \beta > 0$, $\frac{2}{3} r_{\min}(\delta)^2 \ge c_2$, $(2\tau - 3)\cdot 3 - (\tau^2 - 2) \ge c_1 + 2\beta$, $2\tau - 3 \ge \beta$, and $2\tau - \tau^2/2 - 1 \ge c_1$, then
+  \[
+    \liminf_{T \to \infty} \frac{N_{\mathrm{dist}}(T)}{N(T)} \ge \frac{3 - J_1[p] - \lambda + \beta}{2 - c_1 + \beta}.
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[Unclipped $m = 3$ Conservatism]
+At $\tau = 33/10 = 3.30$, multiplicity $m = 3 < 3.30$ is unclipped, giving exact excess $\psi_{3.3}(3) - (3\cdot 3 - 2) = 9 - 7 = 2.00$. The unified linear lower bound $2\tau m - \tau^2 - (3m - 2)$ equals $191/100 = 1.91$ at $m = 3$ and is exact for all $m \ge 4$, making the unified condition strictly conservative by $+0.09$ at $m = 3$.
+\end{remark}
+
+\section{Zero-Float \texttt{\_\_int128} Engine, 256-Bit Arb Certificates, and Track 12R Hostile Audit}
+
+\subsection{Wrapping-Free 2-Endpoint Affine Taylor + PSD-Cone Concavity + Gershgorin $E_2$ Audit}
+
+To avoid $O(r_a)$ wrapping loss when certifying $\det D(\alpha) > 0$ on nearly rank-$1$ $2 \times 2$ matrices, our freestanding C11 zero-float engine \texttt{src/fourier\_audit.c} (SHA-256 \texttt{a6822b817b1c382380bc4dc15223ee3ab7fa36f154f1296e3ee97496b2108a13}, zero floating-point types, zero compiler warnings under Clang 23.1.0 \texttt{-O3 -march=native -Wall -Wextra -shared}) partitions $[0, A_{\max} - \omega]$ into $M_{p2} = N_{\mathrm{div}} S_{\mathrm{sub}}$ subintervals $I_m = [\alpha_m - r_a, \alpha_m + r_a]$ with $r_a = 1/(2 M_{p2})$. Because every cusp of $P_2(\alpha \pm k\omega)$ lies at an exact integer grid endpoint $m/M_{p2}$, $D$ is $C^\infty$ on each closed $I_m$. Writing $D(\alpha_m + t) = L(t) + R(t)$ with $L(t) = D(\alpha_m) + t D'(\alpha_m)$, Taylor's theorem gives $|R_{ab}(t)| \le \frac{1}{2} r_a^2 \sup_{I_m} |\Delta_{ab}''| = \frac{1}{8 M_{p2}^2} \sup_{I_m} |\Delta_{ab}''| \le e_{ab} / P_{\mathrm{SCALE}}$. By Gershgorin's circle theorem,
+\[
+  \|R(t)\|_{\op} \le \frac{\max(e_{11} + e_{12},\, e_{22} + e_{12})}{P_{\mathrm{SCALE}}} =: \frac{E_2}{P_{\mathrm{SCALE}}},
+\]
+whence $D(\alpha_m + t) \succeq L(t) - (E_2 / P_{\mathrm{SCALE}}) I_2$ for all $t \in [-r_a, +r_a]$. By concavity of $M \mapsto \lambda_{\min}(M)$ on symmetric matrices, certifying Sylvester PD at both endpoints $t = \pm r_a$ in exact signed \texttt{\_\_int128} arithmetic (with explicit overflow guard $\le 10^{15}$ so all products stay $\le 10^{30} \ll 2^{127}$) yields $\inf_{I_m} \lambda_{\min}(D) \ge \min_{\pm} \lfloor \det_\pm / \mathrm{tr}_{\mathrm{hi},\pm} \rfloor / P_{\mathrm{SCALE}} > 0$.
+
+\subsection{Pure 256-Bit FLINT/Arb Certificate Parameters and Verification Summary}
+
+All coefficients are exact rationals in \texttt{certificates/track12\_certificate.json} and are verified in pure $256$-bit FLINT/Arb~\cite{Johansson2017} (\texttt{flint.ctx.prec = 256}, zero \texttt{float()} casts in certification inequalities) by \texttt{src/verify\_certificate\_t12.py} in $31$--$37\,\mathrm{s}$. Table~\ref{tab:certs} summarizes both certified champions.
+
+\begin{table}[htbp]
+\centering
+\caption{Pure $256$-bit Arb + zero-float \texttt{\_\_int128} C11 certified champion metrics.}
+\label{tab:certs}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Certified Metric & Target 1 (Simple \& On-Line) & Target 2 (Distinct, $2 \times 2$ Matrix) \\
+\midrule
+Harmonics / $\delta$ / $\tau$ & $M = 10$, $\delta = 19/25$, $\tau = 2$ & $M = 8$, $\delta = 19/25$, $\tau = 33/10$ \\
+Lattice $(\omega, K, A_{\max})$ & $(1/24, 384, 17)$ & $(1/20, 240, 13)$ \\
+$J_1[p]$ (exact 256-bit Arb) & $1.327879925095637 \pm 5.4 \times 10^{-75}$ & $1.331520100314988 \pm 3.4 \times 10^{-75}$ \\
+Universal $C_p$ upper bound & $\le 2.701949$ & $\le 2.742418$ \\
+Beurling--Selberg ($M_{\mathrm{bs}} = 28$) & $C_{\mathrm{LS}} = \frac{10018729}{6250000} = 1.602997 \le 2$ & $2 C_{\mathrm{LS}} = \frac{77486941}{25000000} = 3.099478 \le 3.30$ \\
+$B$ minorant boxes ($0$ fails) & $262{,}144$ ($\sup B \le 0.999972$) & $3 \times 262{,}144$ ($B_{11} < 1, B_{12} < 2, B_{22} < 4$) \\
+Spectral positivity ($0$ fails) & $208{,}384$ ($\inf \Delta \ge 6.513 \times 10^{-7}$) & $132{,}608$ ($\inf \lambda_{\min}(D) \ge 1.455 \times 10^{-6}$) \\
+Analytic terminal tail & $b_{384} = 284807 / 10^9 > 0$ & $B_{240} = \diag(179998, 179998)/10^9 \succ 0$ \\
+Close-cluster margin & $0.076232 \ge c_1 = 0.010969$ ($6.95\times$) & $0.089251 \ge c_2 = 0.076894$ ($1.16\times$) \\
+Pure 256-bit Arb bound & $67.3838202544\%$ & $83.9850884296\%$ \\
+Gevrey-2 $C^\infty$ ($\varepsilon = 10^{-12}$) & $\ge 67.3838202470\%$ & $\ge 83.9850884034\%$ (Weyl $8{,}303\times$) \\
+\textbf{Exact Certified Rational} & $\mathbf{3369191 / 5000000 = 67.383820\%}$ & $\mathbf{1312267 / 1562500 = 83.985088\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Zero-Shared-Code Hostile Audit (Track 12R --- PASS)}
+
+The zero-shared-code audit suite \texttt{audit/hostile\_audit\_t12.py} ($123.68\,\mathrm{s}$, exit code $0$, archived in \texttt{audit/TRACK12R\_HOSTILE\_MATRIX\_AUDIT\_REPORT.md} and \texttt{audit/hostile\_audit\_t12\_results.json}) independently confirmed:
+\begin{itemize}
+  \item \emph{Stage A (7 Adversarial C Traps):} Confirmed rejection of the $(1/2) r_a^2$ vs $(1/8) r_a^2$ Taylor-constant trap, Gershgorin $e_{12}$ coupling trap, negative signed floor trap, singular $\det = 0$ trap, overflow \texttt{rc = -4} trap, and empty-chunk/zero-divisor guards.
+  \item \emph{Stage B (64-Point Arb Gauss--Legendre):} Agreed with closed-form $J_1$ and $P_2$ to $\le 7.68 \times 10^{-73}$ (Target 1) and $\le 4.47 \times 10^{-75}$ (Target 2).
+  \item \emph{Stage C--E (Beurling--Selberg, Orthogonal Top-120 Pure-Arb Audit, Gevrey-2 Weyl Taper):} Orthogonal direct exact closed-form eigenvalue plus first-order Weyl-MVT certification (zero second derivative, zero Gershgorin, zero C tables) proved $\lambda_{\min}(D(\alpha)) \ge 1.201644 \times 10^{-6} > 0$ on all $120$ tightest $2 \times 2$ boxes at depth $0$; independent table rebuild matched all $262{,}145$ cosine entries and all $10{,}240$ $P_2, P_2'$ entries bit-for-bit; Weyl Frobenius perturbation $\le 1.752363 \times 10^{-10}$ ($8{,}303\times$ safety ratio).
+  \item \emph{Stage F (Adversarial Ensembles):} $25$ Bochner--Parseval trials (relative error $\le 3.18 \times 10^{-5}$), $100{,}000$ dense minorant checks, $10{,}000$ random $\{1, 2\}$ ensembles ($0$ violations with $E_{\mathrm{bdry}}$), and $50$ finite $L = 300$ mixed sequences (strictly positive raw per-zero slack without $E_{\mathrm{bdry}}$).
+\end{itemize}
+
+\section{Machine-Checked Lean v4.35.0 + Mathlib Formalization}
+
+All algebraic, matrix-trace, convex, Sylvester/Gershgorin, side-condition, and rational certificate reductions are machine-checked in \texttt{lean4/} using Lean~v4.35.0~\cite{deMouraUllrich2021} (commit \texttt{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}) and Mathlib4~\cite{Mathlib2026} pinned at commit \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}. Running \texttt{lake build} ($1{,}680$ jobs) and \texttt{lake env lean VerifyAxioms.lean} succeeds with exit code $0$, $0$ errors, $0$ warnings, $0$ \texttt{sorry}, $0$ \texttt{admit}, $0$ global \texttt{axiom} declarations, and $0$ \texttt{native\_decide}. All $51$ audited theorems depend strictly on standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]} ($50$ theorems, plus \texttt{cluster\_pair\_density\_nat} on \texttt{[propext, Quot.sound]}):
+\begin{itemize}
+  \item \texttt{Track13/HuberInequality.lean} ($9$ audited theorems): Mathlib \texttt{ConvexOn} for $\psi_\tau$, finite-sum two-sector inequality tracking exact positive index $r_2$, and real matrix-trace \texttt{huber\_two\_sector\_matrix\_trace}.
+  \item \texttt{Track13/ProductAnsatz.lean} ($13$ audited theorems): \texttt{scalar\_minorant}, \texttt{matrix2x2\_minorant}, Sylvester $2 \times 2$ PSD/PD and complex Hermitian forms, \texttt{sylvester\_2x2\_det\_over\_trace} ($\det/\mathrm{tr}_{\mathrm{hi}}$), \texttt{gershgorin\_2x2\_bound}, \texttt{affine\_gershgorin\_2x2\_shifted}, \texttt{terminal\_tail\_2x2\_psd}, disjoint diagonal extraction for Theorems~\ref{thm:scalar_ansatz} and~\ref{thm:matrix_ansatz}, and \texttt{optimal\_rho\_target2}.
+  \item \texttt{Track13/SideConditions.lean} ($15$ audited theorems): Close-cluster density $\lfloor s/2 \rfloor / s \ge 1/3$, all $(1, 1)$, $(1, 2)$, and $(2, 2)$ unclipped/clipped pair surpluses, exact unclipped $m = 3$ surplus \texttt{m3\_unclipped\_surplus}, higher-multiplicity elimination, and off-line zero elimination.
+  \item \texttt{Track13/WorldRecordBounds.lean} ($14$ audited theorems): Strict rational inequalities beating Knausgaard Oct~6, 2026 and Track~11, Large Sieve and side-condition checks, rational proportion bounds, and master theorems \texttt{target1\_simple\_online\_record} and \texttt{target2\_distinct\_zeros\_record}.
+\end{itemize}
+
+\paragraph{Transparent Kernel Boundary.}
+The analytic Montgomery pair-correlation trace identity~\eqref{eq:montgomery_trace}, operator superadditivity, Beurling--Selberg spectral norm bound, and continuous $256$-bit Arb plus \texttt{\_\_int128} C positivity tables enter the Lean master theorems strictly as explicit typed hypotheses inside \texttt{Target1WindowHypotheses} and \texttt{Target2WindowHypotheses}, with zero global axioms.
+
+\section{Claim Ledger, Reproducibility Receipt, and Acknowledgments}
+
+The accompanying \texttt{CLAIM\_LEDGER.md} assigns every claim in this release to one of five tiers: Tier~1 (\texttt{[MACHINE-VERIFIED IN LEAN v4.35.0 KERNEL]}), Tier~2 (\texttt{[INTERVAL-CERTIFIED PURE 256-BIT ARB + ZERO-FLOAT \_\_int128 C]}), Tier~3 (\texttt{[ANALYTIC PROOF]}), Tier~4 (\texttt{[EMPIRICAL ADVERSARIAL AUDIT]}), and Tier~5 (\texttt{[EXPLICIT NON-CLAIMS]}). Complete SHA-256 digests for all payload files are recorded in \texttt{SHA256SUMS.txt}, and exact build and replay instructions for \texttt{src/fourier\_audit.c}, \texttt{src/verify\_certificate\_t12.py}, \texttt{audit/hostile\_audit\_t12.py}, and \texttt{lean4/} appear in \texttt{README.md}.
+
+\paragraph{Acknowledgments.}
+The author thanks the mathematical and open-source communities behind Montgomery's pair-correlation framework, the unconditional compressed Weil operator literature, FLINT/Arb, SciPy/HiGHS, Lean~4, and Mathlib4.
+
+\begin{thebibliography}{10}
+
+\bibitem{Montgomery1973}
+H.~L. Montgomery,
+\emph{The pair correlation of zeros of the zeta function},
+Analytic Number Theory, Proc.\ Sympos.\ Pure Math., vol.~24, Amer.\ Math.\ Soc., Providence, RI, 1973, pp.~181--193.
+
+\bibitem{Vaaler1985}
+J.~D. Vaaler,
+\emph{Some extremal functions in Fourier analysis},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{12} (1985), no.~2, 183--216.
+
+\bibitem{BGSTB2024}
+S.~Baluyot, D.~A. Goldston, A.~I. Suriajaya, and C.~L. Turnage-Butterbaugh,
+\emph{Pair correlation of zeros of the Riemann zeta function I: Proportions of simple zeros and critical zeros},
+preprint, 2024.
+
+\bibitem{AlpogeFurman2026}
+L.~Alp\"oge and A.~Furman,
+\emph{On simple and distinct zeros of the Riemann zeta function},
+arXiv:2608.13637, August 2026.
+
+\bibitem{Lamzouri2026}
+Y.~Lamzouri,
+\emph{Simple and distinct zeros of the Riemann zeta function via pair correlation},
+arXiv:2609.02882, September 2026.
+
+\bibitem{Knausgaard2026a}
+K.~M. Knausgaard,
+\emph{Improved unconditional lower bounds on distinct zeros of the Riemann zeta function},
+arXiv:2609.33043, September 2026.
+
+\bibitem{Knausgaard2026b}
+K.~M. Knausgaard,
+\emph{Improved unconditional lower bounds on simple and distinct zeros of the Riemann zeta function},
+arXiv:2610.08965, October 6, 2026.
+
+\bibitem{Johansson2017}
+F.~Johansson,
+\emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic},
+IEEE Trans.\ Comput.\ \textbf{66} (2017), no.~8, 1281--1292.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+Automated Deduction -- CADE 28, Lecture Notes in Computer Science, vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Mathlib2026}
+The Mathlib Community,
+\emph{The Lean mathematical library (Mathlib4)},
+commit \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}, 2026.
+
+\end{thebibliography}
+
+\end{document}

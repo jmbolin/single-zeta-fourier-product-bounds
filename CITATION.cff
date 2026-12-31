@@ -1,0 +1,84 @@
+cff-version: 1.2.0
+message: "If you use this preprint, the 256-bit Arb and zero-float __int128 C certificate verifier, the hostile audit suite, or the Lean v4.35.0 formalization, please cite this release."
+title: "Unconditional Lower Bounds on Simple On-Line and Distinct Zeros of the Riemann Zeta Function via All-R Matrix-Valued Fourier Product-Ansatz Certificates (Zero RH)"
+type: software
+version: "1.0.0"
+date-released: "2026-12-31"
+license: "Apache-2.0"
+authors:
+  - family-names: "Bolin"
+    given-names: "Jason Matthew"
+    orcid: "https://orcid.org/0009-0003-6792-0370"
+    affiliation: "JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida, USA"
+keywords:
+  - "Riemann Zeta Function"
+  - "Simple Zeros"
+  - "Distinct Zeros"
+  - "Montgomery Pair Correlation"
+  - "Beurling-Selberg Majorant"
+  - "Matrix-Valued Fourier Product Ansatz"
+  - "Interval Arithmetic"
+  - "FLINT Arb"
+  - "Lean 4"
+  - "Formal Verification"
+abstract: "Standalone camera-ready preprint, exact rational certificates, zero-float __int128 C11 continuous interval verification engine, pure 256-bit FLINT/Arb zero-trust verifier, zero-shared-code adversarial audit suite, and Lean v4.35.0 plus Mathlib formalization establishing unconditional (zero Riemann Hypothesis) lower bounds for zeros of the single Riemann zeta function: at least 3369191/5000000 (67.383820%) of non-trivial zeros are simple and on the critical line (pure 256-bit Arb lower bound 67.3838202544%, Gevrey-2 C^infty taper >= 67.3838202470%), and at least 1312267/1562500 (83.985088%) are distinct (pure 256-bit Arb lower bound 83.9850884296%, Gevrey-2 C^infty taper >= 83.9850884034%)."
+references:
+  - type: article
+    title: "The pair correlation of zeros of the zeta function"
+    authors:
+      - family-names: "Montgomery"
+        given-names: "Hugh L."
+    journal: "Analytic Number Theory, Proc. Sympos. Pure Math."
+    volume: 24
+    start: 181
+    end: 193
+    year: 1973
+  - type: article
+    title: "Pair correlation of zeros of the Riemann zeta function I: Proportions of simple zeros and critical zeros"
+    authors:
+      - family-names: "Baluyot"
+        given-names: "Siegfred"
+      - family-names: "Goldston"
+        given-names: "Daniel A."
+      - family-names: "Suriajaya"
+        given-names: "Ade Irma"
+      - family-names: "Turnage-Butterbaugh"
+        given-names: "Caroline L."
+    year: 2024
+  - type: article
+    title: "On simple and distinct zeros of the Riemann zeta function"
+    authors:
+      - family-names: "Alpoge"
+        given-names: "Levent"
+      - family-names: "Furman"
+        given-names: "Alex"
+    identifiers:
+      - type: other
+        value: "arXiv:2608.13637"
+    year: 2026
+  - type: article
+    title: "Simple and distinct zeros of the Riemann zeta function via pair correlation"
+    authors:
+      - family-names: "Lamzouri"
+        given-names: "Youness"
+    identifiers:
+      - type: other
+        value: "arXiv:2609.02882"
+    year: 2026
+  - type: article
+    title: "Improved unconditional lower bounds on simple and distinct zeros of the Riemann zeta function"
+    authors:
+      - family-names: "Knausgaard"
+        given-names: "Kristian Muri"
+    identifiers:
+      - type: other
+        value: "arXiv:2610.08965"
+    year: 2026
+  - type: software
+    title: "Mathlib4"
+    authors:
+      - name: "The Mathlib Community"
+    version: "commit 56a005855ea17e0b0958f73ec801ae140b0a1679"
+    year: 2026
+    license: "Apache-2.0"
+    repository-code: "https://github.com/leanprover-community/mathlib4"

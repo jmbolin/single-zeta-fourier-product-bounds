@@ -1,0 +1,71 @@
+Unconditional Lower Bounds on Simple On-Line and Distinct Zeros of the
+Riemann Zeta Function via All-R Matrix-Valued Fourier Product-Ansatz
+Certificates (Zero RH)
+
+Copyright 2026 Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)
+JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida, USA
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+================================================================================
+UPSTREAM DEPENDENCIES AND MATHEMATICAL ACKNOWLEDGMENTS
+================================================================================
+
+1. Analytic Number Theory Foundation:
+   This work builds unconditionally on Montgomery's 1973 pair-correlation
+   method, the Montgomery-Taylor optimal profile, the unconditional compressed
+   Weil operator trace framework of Baluyot, Goldston, Suriajaya, and
+   Turnage-Butterbaugh (2024), the Huber-clipped two-sector inequality and
+   baseline proportions of Alpoge and Furman (arXiv:2608.13637, August 2026)
+   and Lamzouri (arXiv:2609.02882, September 2026), and the Beurling-Selberg
+   large-sieve and Fourier-analytic proportion bounds of Kristian Muri
+   Knausgaard (arXiv:2609.33043, September 2026; arXiv:2610.08965, October 6,
+   2026).
+
+2. Software Dependencies (Fetched Separately, Not Bundled as Binaries):
+   - Lean 4 (https://github.com/leanprover/lean4), toolchain v4.35.0
+     (commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc), Apache License 2.0.
+   - Mathlib4 (https://github.com/leanprover-community/mathlib4), pinned at
+     commit 56a005855ea17e0b0958f73ec801ae140b0a1679, Apache License 2.0,
+     together with its Lake manifest dependencies (batteries, aesop, Qq,
+     ProofWidgets4, import-graph, LeanSearchClient, and plausible under
+     Apache-2.0; Cli under the MIT License).
+   - FLINT / Arb via python-flint (0.9.0, LGPL-2.1+ / MIT wrapper), NumPy,
+     and SciPy (HiGHS interior-point solver) for Python certificate
+     optimization and 256-bit ball-arithmetic verification.
+   - Standard C11 compiler (Clang 23.1.0 or GCC with __int128 support) for
+     compiling the freestanding zero-float engine src/fourier_audit.c.
+
+================================================================================
+AI-ASSISTED RESEARCH AND VERIFICATION DISCLOSURE
+================================================================================
+
+Mathematical modeling, Fourier product-ansatz design, C11 __int128 kernel
+engineering, adversarial test-harness synthesis, and Lean v4.35.0 proof
+drafting were conducted by Jason Matthew Bolin with AI assistance (Google
+Gemini and Antigravity agent orchestration).
+
+Every certified numerical bound in this release is independently verifiable
+without trusting any AI output or floating-point optimizer:
+- Pure 256-bit FLINT/Arb interval arithmetic plus zero-float __int128 C11
+  continuous verification (src/verify_certificate_t12.py and
+  src/fourier_audit.c) starting exclusively from exact rational certificates
+  in certificates/track12_certificate.json.
+- Independent zero-shared-code adversarial re-verification
+  (audit/hostile_audit_t12.py) including fresh 64-point Arb Gauss-Legendre
+  quadrature, orthogonal direct eigenvalue certification, synthetic C trap
+  tests, and 10,000 random adversarial ensembles.
+- Deterministic Lean v4.35.0 + Mathlib kernel checking (lean4/) across 51
+  theorems with 0 sorry, 0 admit, 0 global axiom declarations, 0 native_decide,
+  and strictly standard axioms [propext, Classical.choice, Quot.sound].
+
+================================================================================
+PUBLICATION GATE NOTICE
+================================================================================
+
+This release (v1.0.0, December 31, 2026) has passed two independent automated
+hostile audits (Track 11R and Track 12R) and full Lean v4.35.0 kernel
+verification, and is released openly for community inspection. It is pending
+external human peer review and does not claim to substitute for independent
+human refereeing of the analytic framework, interval certificates, or Lean 4
+hypotheses.
