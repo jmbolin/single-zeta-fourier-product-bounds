@@ -1,0 +1,452 @@
+{
+  "audit_track": "Track 12B-R (Hostile Two-Envelope Audit)",
+  "verdict": "PASS",
+  "verdict_note": "MATHEMATICAL & CERTIFICATION VERDICT: PASS (ZERO FATAL DEFECTS). Both world-record bounds (21001117/25000000 = 84.00446800% distinct zeros; 33693909/50000000 = 67.38781800% simple & on-line zeros on single zeta(s), ZERO RH) survived every hostile mathematical, __int128, pure-256-bit-Arb, orthogonal 1st-order Weyl-MVT, Gevrey-2 taper, and adversarial trap/ensemble attack with ZERO failures. Non-fatal pre-v2.0.0 hardening & prose fixes flagged for Track 13B / v2.0.0 packaging: (1) add #ifdef _WIN32 export macro and r_hi_int < 0 / m_begin < 0 guards in fourier_audit_t12b.c; (2) replace Windows-only DLL SHA-256 pinning and hardcoded C:\\ paths in verify_certificate_t12b.py / certifier; (3) fix prose sign typo in qhat(u) formula (+i instead of -i for 4u^2-1 denominator) and C comment 'Q_2 = q * q_tilde'.",
+  "runtime_s": 83.6,
+  "audited_input_sha256": {
+    "track12b_certificate.json": "6a626cfaa7c64b41112c876d720b21ea43f356738111d6b6be8cc77be9b5057c",
+    "fourier_audit_t12b.dll": "f7e37a2f595e1e6a8efb4783d7b13ab7fdb33ac22128f5984aec3bfd7d9d09a8",
+    "fourier_audit_t12b.c": "15c8ac59bac039fa582b65ff5e73d61cd23201f121d54cb7c7a12661f052944b",
+    "TRACK12B_TWO_ENVELOPE_84_REPORT.md": "0ec76fc03cec18b43bfa90a3eeb64cd439d060aac73b4beb2ac57cb2545b60a7",
+    "validate_two_envelope_admissibility.py": "98a8bf5e06e254a0aae7e7d3a155984789d26bc14a53dcb1242ac8012711f5cf",
+    "verify_certificate_t12b.py": "12e072aa80e5480da160c13a1f7395ab9e97b274cc5587533051e11da2ee2e3f"
+  },
+  "checkpoint_1_q_fourier_and_sign": {
+    "status": "PASS_WITH_MINOR_DOC_TYPOS",
+    "gl64_self_test_err": 1.0028244915004452e-75,
+    "qhat_100pts_max_re_err": 2.1621673507046285e-75,
+    "qhat_100pts_max_im_err": 2.178424340316387e-75,
+    "q2_fourier_100pts_max_err": 1.4128647341726597e-75,
+    "q2_gl64_25pts_max_val_err": 3.463150682508724e-76,
+    "q2_gl64_25pts_max_d1_err": 7.933439394472577e-76,
+    "q2_gl64_25pts_max_d2_err": 4.766224052412594e-75,
+    "wrong_conv_equals_neg_Q2_max_err": 3.463150682508724e-76,
+    "Q2_at_0": 0.5,
+    "Q2_at_0p85": -0.13908032146443627,
+    "qhat_at_0": 0.0,
+    "qhat_im_at_half": -0.5,
+    "universal_decay_L1_q": 0.6366197723675814,
+    "universal_decay_tail_const": 0.8488263631567752,
+    "certified_sup_1pu_qhat_0_100": 0.9712346977251113,
+    "minor_doc_findings": {
+      "report_and_validate_qhat_sign_typo": true,
+      "c_comment_q_star_q_instead_of_q_star_qtilde": true,
+      "validate_comment_q2p_1plus_wrong": true
+    }
+  },
+  "checkpoint_2_theorem24_and_terminal_tail": {
+    "target1": {
+      "b_K": 61632,
+      "c_K": 0,
+      "terminal_25pts_all_Q2_zero": true,
+      "terminal_25pts_all_k_lt_K_zero": true,
+      "terminal_min_interior_Delta": 6.206294045973176e-08,
+      "dense_2001pts_max_G_minus_phat2": -2.6919777629285093e-09,
+      "dense_2001pts_min_G_repulsion": -0.0013879450127297645,
+      "B_has_negative_values": true
+    },
+    "target2": {
+      "b11_K": 69828,
+      "b12_K": 0,
+      "b22_K": 69746,
+      "c_K_all_zero": true,
+      "terminal_25pts_all_Q2_zero": true,
+      "terminal_25pts_all_k_lt_K_zero": true,
+      "terminal_25pts_offdiag_zero": true,
+      "terminal_min_interior_eig": 6.927845055464986e-08,
+      "dense_2001pts_max_viol": {
+        "11": -3.3806108799850423e-09,
+        "12": -6.956283695984123e-09,
+        "22": -1.3536857086984715e-08
+      },
+      "dense_2001pts_min_G_repulsion": {
+        "11": -0.0021644605432976556,
+        "12": -0.00294117419460463,
+        "22": -0.0039031136363403955
+      },
+      "matrix_C_max_eigenvalue_not_required_NSD": 9.678279234351164,
+      "B_has_negative_values": true
+    }
+  },
+  "checkpoint_3_c11_int128_and_9_traps": {
+    "status": "PASS_WITH_HARDENING_RECOMMENDATIONS",
+    "traps": {
+      "trap1_C_gt_0_violation": {
+        "caught": true,
+        "const_n_fail": 1024,
+        "spike_n_fail": 36,
+        "spike_max_1e12": 6010
+      },
+      "trap2_B_gt_limit_mult_1_2_4": {
+        "caught": true,
+        "details": {
+          "1": {
+            "n_fail": 1024,
+            "max_1e12": 1000000002000
+          },
+          "2": {
+            "n_fail": 1024,
+            "max_1e12": 2000000002000
+          },
+          "4": {
+            "n_fail": 1024,
+            "max_1e12": 4000000002000
+          }
+        }
+      },
+      "trap3_Q2_sign_flip_T1_T2": {
+        "caught": true,
+        "t1_first5000_n_fail": 1670,
+        "t1_min_1e12": -8184044393,
+        "t2_first5000_n_fail": 3548,
+        "t2_min_lam_1e12": -43279339549
+      },
+      "trap4_half_ra2_vs_eighth_ra2_divisor": {
+        "caught": true,
+        "exact_box_lo_1e12": -20000,
+        "expected": -20000
+      },
+      "trap5_2x2_sylvester_indefinite": {
+        "caught": true,
+        "n_fail": 1,
+        "min_lam_1e12": -100005000
+      },
+      "trap6_2x2_gershgorin_E2_remainder": {
+        "caught": true,
+        "n_fail": 1,
+        "min_lam_1e12": -9850000000
+      },
+      "trap7_reflection_sign_pos_and_neg_ck": {
+        "caught": true,
+        "pos_ck_box_lo": 800,
+        "neg_ck_box_lo": -350
+      },
+      "trap8_cK_nonzero_terminal_hazard": {
+        "verified": true,
+        "P2_at_0p99": 0.005884049063317643,
+        "Q2_at_0p99": -0.009996710375381402,
+        "ratio_Q2_over_P2_at_0p99": -1.698950887018078
+      },
+      "trap9_input_guard_and_portability_audit": {
+        "r_hi_int_negative_returned_rc": 0,
+        "missing_r_hi_int_lt_0_guard": true,
+        "missing_m_begin_lt_0_guard": true,
+        "missing_win32_export_ifdef": true
+      }
+    },
+    "int128_overflow_audit": {
+      "worst_polynomial": "T1_C",
+      "worst_abs_Bp_times_r_hi_bits": 114,
+      "signed_int128_bits": 127,
+      "safety_factor": 11941.58
+    }
+  },
+  "checkpoint_4_independent_pure_arb_and_ensembles": {
+    "target1": {
+      "J1_closed": 1.3279747316383612,
+      "J1_vs_GL64_err": 6.46391191121256e-75,
+      "P2_jet_vs_GL64_max_err": 1.6139080250612743e-74,
+      "p_min_lb": 0.7604646359966394,
+      "p_max_hi": 1.097662026402331,
+      "Cp_hi": 2.704920897937751,
+      "fubini_O_logN_const_MB_Cp2_plus_4MC": 234.4236751607499,
+      "beurling_selberg_T_min_lb": 0.0017495321405888767,
+      "beurling_selberg_Mp_min_lb": 0.0014996466829340614,
+      "beurling_selberg_1_times_CLS": 1.61364729,
+      "independent_tables_exact_sha256_match": false,
+      "independent_tables_sha256": "5cdfd41822c19dbb9bea7e78b2a3a269fc1d8f6ab4bd9eacd34cc5864f5bf55c",
+      "c_full_B_max": 0.999986455846,
+      "c_full_C_max": -1.1226686e-05,
+      "c_full_Delta_min": 1.126588e-06,
+      "c_full_Delta_worst_m": 80773,
+      "pure_arb_top100_B_max": 0.9999864558427893,
+      "pure_arb_top100_C_max": -1.1226709915045802e-05,
+      "orthogonal_1st_order_MVT_top100_Delta_min_lb": 1.1088598982172437e-06,
+      "orthogonal_1st_order_MVT_total_leaves": 100,
+      "D0": 0.012695789235431717,
+      "g0": 0.00580576,
+      "lam": 0.005766536686259984,
+      "c1": 0.01130689431043841,
+      "r_min_lb": 0.33833004372766917,
+      "cl_surp_lb": 0.07631147899251103,
+      "certified_rational": "33693909/50000000",
+      "arb_lower_pct": 67.38782012753072,
+      "gevrey2_naive_lower_pct": 67.38782011965286
+    },
+    "target2": {
+      "J1_closed": 1.3315034608377623,
+      "J1_vs_GL64_err": 6.616371802440172e-75,
+      "P2_jet_vs_GL64_max_err": 2.507613390781551e-74,
+      "p_min_lb": 0.6895678567654915,
+      "p_max_hi": 1.159680591376437,
+      "Cp_hi": 2.747722066111416,
+      "fubini_O_logN_max_const": 292.17768851329765,
+      "beurling_selberg_T_min_lb": 0.001747021485128754,
+      "beurling_selberg_Mp_min_lb": 0.0014993644025785512,
+      "beurling_selberg_2_times_CLS": 3.11386596,
+      "independent_tables_exact_sha256_match": false,
+      "independent_tables_sha256": "7089b4dc6894cb8600abffb25d7a5df7c0783256b2c72a1fab8cd5d1411c3c80",
+      "poly_top100_pure_arb": {
+        "B11": {
+          "limit": 1,
+          "c_full_max": 0.999914463563,
+          "pure_arb_top100_max": 0.9999144635612287,
+          "worst_m": 354307
+        },
+        "B12": {
+          "limit": 2,
+          "c_full_max": 1.999874326674,
+          "pure_arb_top100_max": 1.9998743266717807,
+          "worst_m": 437393
+        },
+        "B22": {
+          "limit": 4,
+          "c_full_max": 3.999920647444,
+          "pure_arb_top100_max": 3.9999206474381235,
+          "worst_m": 477470
+        },
+        "C11": {
+          "limit": 0,
+          "c_full_max": -2.1891145e-05,
+          "pure_arb_top100_max": -2.1891150990922565e-05,
+          "worst_m": 163607
+        },
+        "C12": {
+          "limit": 0,
+          "c_full_max": -4.404923e-05,
+          "pure_arb_top100_max": -4.4049241039876784e-05,
+          "worst_m": 266283
+        },
+        "C22": {
+          "limit": 0,
+          "c_full_max": -8.5535512e-05,
+          "pure_arb_top100_max": -8.553553754073504e-05,
+          "worst_m": 138906
+        }
+      },
+      "c_full_2x2_min_lam": 2.13764e-07,
+      "c_full_2x2_worst_m": 9417,
+      "orthogonal_weyl_mvt_1st_order_top100_min_lam_lb": 2.0568870866447848e-08,
+      "orthogonal_weyl_mvt_total_leaves": 100,
+      "D11_0": 0.047768372156144684,
+      "D12_0": 0.06998273657893087,
+      "D22_0": 0.10253320329107449,
+      "G11_0": 0.02948354,
+      "G22_0": 0.051883064,
+      "lam": 0.039943525391861266,
+      "c1": 0.05787847723838798,
+      "c2": 0.07610782602747648,
+      "beta": 0.018229348789088506,
+      "r_min_lb": 0.3652204381841579,
+      "cl_surp_lb": 0.08892397897828554,
+      "m3_unified": 1.91,
+      "doff_coeff": 0.155,
+      "certified_rational": "21001117/25000000",
+      "arb_lower_pct": 84.00447014145008,
+      "gevrey2_naive_lower_pct": 84.00447011760077
+    },
+    "adversarial_ensembles_and_sequences": {
+      "n_random_ensembles": 10000,
+      "t1_min_algebraic_slack": -4.3040980272804274e-16,
+      "t1_n_montgomery_feasible": 871,
+      "t1_min_feasible_prop_slack_above_cert": 0.0016057568001672795,
+      "t2_min_algebraic_slack": -2.2737367544323206e-16,
+      "t2_n_montgomery_feasible": 776,
+      "t2_min_feasible_prop_slack_above_cert": 0.0011700148750518613,
+      "n_finite_L300_sequences": 50,
+      "t1_min_seq_slack_per_zero": 0.001325678003966999,
+      "t1_worst_seq": "pure2_2.0",
+      "t2_min_seq_slack_per_zero": 0.0022046337383147476,
+      "t2_worst_seq": "uniform_1.0"
+    }
+  },
+  "checkpoint_5_portability_precheck_v2": {
+    "total_flags": 29,
+    "counts_by_category": {
+      "hardcoded_dll_filename": 9,
+      "nonportable_march_native": 5,
+      "windows_only_dllexport": 3,
+      "binary_dll_sha256_pin": 3,
+      "hardcoded_windows_path": 6,
+      "hardcoded_elan_clang_exe": 1,
+      "raw_arb_str_slice_bracket_bug": 2
+    },
+    "arb_tables_mag_t_note": "Brittle arb_tables_sha256 assertion in verify_certificate_t12b.py hashes p2pp_hi, which depends on FLINT's 30-bit mag_t ball-radius rounding (1 mag_t ULP = 2^-38 ~= 3.64e-12 > 1/P_SCALE). Clean-room verifiers using different FLINT versions or expression orderings can legitimately differ by +-4 in p2pp_hi while remaining 100% sound; v2.0.0 should treat arb_tables_sha256 as advisory or hash only deterministic value/midpoint tables.",
+    "details": [
+      {
+        "file": "fourier_audit_t12b.c",
+        "line": 7,
+        "category": "hardcoded_dll_filename",
+        "snippet": "*   clang -O3 -march=native -Wall -Wextra -shared fourier_audit_t12b.c -o fourier_audit_t12b.dll"
+      },
+      {
+        "file": "fourier_audit_t12b.c",
+        "line": 7,
+        "category": "nonportable_march_native",
+        "snippet": "*   clang -O3 -march=native -Wall -Wextra -shared fourier_audit_t12b.c -o fourier_audit_t12b.dll"
+      },
+      {
+        "file": "fourier_audit_t12b.c",
+        "line": 99,
+        "category": "windows_only_dllexport",
+        "snippet": "__declspec(dllexport)"
+      },
+      {
+        "file": "fourier_audit_t12b.c",
+        "line": 361,
+        "category": "windows_only_dllexport",
+        "snippet": "__declspec(dllexport)"
+      },
+      {
+        "file": "fourier_audit_t12b.c",
+        "line": 447,
+        "category": "windows_only_dllexport",
+        "snippet": "__declspec(dllexport)"
+      },
+      {
+        "file": "verify_certificate_t12b.py",
+        "line": 7,
+        "category": "hardcoded_dll_filename",
+        "snippet": "- fourier_audit_t12b.dll"
+      },
+      {
+        "file": "verify_certificate_t12b.py",
+        "line": 914,
+        "category": "hardcoded_dll_filename",
+        "snippet": "dll_path = os.path.join(DIR, \"fourier_audit_t12b.dll\")"
+      },
+      {
+        "file": "verify_certificate_t12b.py",
+        "line": 919,
+        "category": "hardcoded_dll_filename",
+        "snippet": "assert dll_sha == data[\"compiled_engine\"][\"dll_sha256\"], \"fourier_audit_t12b.dll SHA-256 mismatch!\""
+      },
+      {
+        "file": "verify_certificate_t12b.py",
+        "line": 919,
+        "category": "binary_dll_sha256_pin",
+        "snippet": "assert dll_sha == data[\"compiled_engine\"][\"dll_sha256\"], \"fourier_audit_t12b.dll SHA-256 mismatch!\""
+      },
+      {
+        "file": "track12b_certifier.py",
+        "line": 34,
+        "category": "hardcoded_windows_path",
+        "snippet": "T12_DIR = r\"./author\\RH_Independent_Proof_Lab\\track12_world_record_push_higher\""
+      },
+      {
+        "file": "track12b_certifier.py",
+        "line": 58,
+        "category": "hardcoded_elan_clang_exe",
+        "snippet": "clang = os.path.join(tc, \"bin\", \"clang.exe\")"
+      },
+      {
+        "file": "track12b_certifier.py",
+        "line": 62,
+        "category": "hardcoded_dll_filename",
+        "snippet": "dll = os.path.join(DIR, \"fourier_audit_t12b.dll\")"
+      },
+      {
+        "file": "track12b_certifier.py",
+        "line": 63,
+        "category": "nonportable_march_native",
+        "snippet": "cmd = [clang, \"-O3\", \"-march=native\", \"-Wall\", \"-Wextra\", \"-shared\", f\"-I{inc}\", f\"-L{lib_dir}\", src, \"-o\", dll]"
+      },
+      {
+        "file": "track12b_certifier.py",
+        "line": 74,
+        "category": "hardcoded_dll_filename",
+        "snippet": "print(f\"  [Clang 23.1.0] fourier_audit_t12b.c -> fourier_audit_t12b.dll ({len(b):,d} B, 0 warnings, {dt}s)\", flush=True)"
+      },
+      {
+        "file": "track12b_certifier.py",
+        "line": 75,
+        "category": "binary_dll_sha256_pin",
+        "snippet": "return {\"src_sha256\": src_sha, \"dll_sha256\": dll_sha, \"dll_bytes\": len(b), \"compile_s\": dt}"
+      },
+      {
+        "file": "track12b_certifier.py",
+        "line": 464,
+        "category": "hardcoded_dll_filename",
+        "snippet": "lib = load_fourier_t12b_dll(os.path.join(DIR, \"fourier_audit_t12b.dll\"))"
+      },
+      {
+        "file": "track12b_certifier.py",
+        "line": 642,
+        "category": "nonportable_march_native",
+        "snippet": "\"compiler_toolchain\": \"Clang 23.1.0 (x86_64-w64-windows-gnu) -O3 -march=native -Wall -Wextra -shared\","
+      },
+      {
+        "file": "validate_two_envelope_admissibility.py",
+        "line": 203,
+        "category": "hardcoded_windows_path",
+        "snippet": "t12_cert_path = r\"./author\\RH_Independent_Proof_Lab\\track12_world_record_push_higher\\track12_certificate.json\""
+      },
+      {
+        "file": "validate_two_envelope_admissibility.py",
+        "line": 204,
+        "category": "hardcoded_windows_path",
+        "snippet": "sys.path.insert(0, r\"./author\\RH_Independent_Proof_Lab\\track12_world_record_push_higher\")"
+      },
+      {
+        "file": "optimize_track12b.py",
+        "line": 28,
+        "category": "hardcoded_windows_path",
+        "snippet": "T12_DIR = r\"./author\\RH_Independent_Proof_Lab\\track12_world_record_push_higher\""
+      },
+      {
+        "file": "fast_cone_kernel_search.py",
+        "line": 18,
+        "category": "hardcoded_windows_path",
+        "snippet": "T12_DIR = r\"./author\\RH_Independent_Proof_Lab\\track12_world_record_push_higher\""
+      },
+      {
+        "file": "track12b_certificate.json",
+        "line": 4,
+        "category": "nonportable_march_native",
+        "snippet": "\"compiler_toolchain\": \"Clang 23.1.0 (x86_64-w64-windows-gnu) -O3 -march=native -Wall -Wextra -shared\","
+      },
+      {
+        "file": "track12b_certificate.json",
+        "line": 8,
+        "category": "binary_dll_sha256_pin",
+        "snippet": "\"dll_sha256\": \"f7e37a2f595e1e6a8efb4783d7b13ab7fdb33ac22128f5984aec3bfd7d9d09a8\","
+      },
+      {
+        "file": "track12b_certificate.json",
+        "line": 849,
+        "category": "raw_arb_str_slice_bracket_bug",
+        "snippet": "\"raw_arb_lower_pct_str\": \"[67.3878201275\""
+      },
+      {
+        "file": "track12b_certificate.json",
+        "line": 2373,
+        "category": "raw_arb_str_slice_bracket_bug",
+        "snippet": "\"raw_arb_lower_pct_str\": \"[84.0044701414\""
+      },
+      {
+        "file": "TRACK12B_TWO_ENVELOPE_84_REPORT.md",
+        "line": 7,
+        "category": "hardcoded_windows_path",
+        "snippet": "* **Isolation and Immutability:** Strictly isolated inside `./author\\RH_Independent_Proof_Lab\\track12B_two_envelop"
+      },
+      {
+        "file": "TRACK12B_TWO_ENVELOPE_84_REPORT.md",
+        "line": 35,
+        "category": "hardcoded_dll_filename",
+        "snippet": "Both champions use 12 exact rational harmonics, Beurling-Selberg Large Sieve `M_bs = 28` at `delta = 19/25 = 0.76`, `B_S"
+      },
+      {
+        "file": "TRACK12B_TWO_ENVELOPE_84_REPORT.md",
+        "line": 35,
+        "category": "nonportable_march_native",
+        "snippet": "Both champions use 12 exact rational harmonics, Beurling-Selberg Large Sieve `M_bs = 28` at `delta = 19/25 = 0.76`, `B_S"
+      },
+      {
+        "file": "TRACK12B_TWO_ENVELOPE_84_REPORT.md",
+        "line": 68,
+        "category": "hardcoded_dll_filename",
+        "snippet": "* `fourier_audit_t12b.dll`: `f7e37a2f595e1e6a8efb4783d7b13ab7fdb33ac22128f5984aec3bfd7d9d09a8` (`75,264 B`)"
+      }
+    ]
+  }
+}

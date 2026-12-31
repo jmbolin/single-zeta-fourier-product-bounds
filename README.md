@@ -2,13 +2,28 @@
 
 * **Author:** Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)
 * **Affiliation:** JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida, USA
-* **Release:** v1.0.0 (December 31, 2026)
+* **Release:** v2.0.0 (December 31, 2026 — cumulative upgrade preserving all v1.0.0 Track 12 baselines)
 * **License:** Apache License, Version 2.0 (see `LICENSE` and `NOTICE`)
-* **Publication Gate Notice:** This release has passed two independent automated hostile audits (Track 11R and Track 12R) plus deterministic Lean v4.35.0 + Mathlib kernel verification across 51 theorems (`0 sorry`, `0 admit`, `0` global `axiom` declarations). It is released openly for full community reproduction and is **pending external human peer review**.
+* **Publication Gate Notice:** Passed three independent automated hostile audits (Track 11R, Track 12R, and Track 12B-R) plus deterministic Lean v4.35.0 + Mathlib kernel verification across 71 theorems (`0 sorry`, `0 admit`, `0` global `axiom` declarations). It is released openly for full community reproduction and is **pending external human peer review**.
 
 ## 1. Headline Unconditional Results (Single Riemann Zeta Function, Zero RH)
 
-Without assuming the Riemann Hypothesis, any zero-density hypothesis, or any unproven prime-side Large Sieve estimate, we establish two new unconditional lower bounds for the non-trivial zeros of the Riemann zeta function `zeta(s)`:
+Without assuming the Riemann Hypothesis, any zero-density hypothesis, or any unproven prime-side Large Sieve estimate, we establish two new unconditional lower bounds for the non-trivial zeros of the Riemann zeta function `zeta(s)`.
+
+### 1.1 Release v2.0.0 Two-Envelope Records (Theorem 2.4, `q(t) = sin(pi t)`, `12` Harmonics)
+
+* **Distinct Zeros (Target 2, `2 x 2` Matrix-Valued Two-Envelope Product Ansatz, Historic 84.00% Barrier Broken):**
+  * Exact certified rational bound: **`liminf_(T -> infinity) N_dist(T) / N(T) >= 21001117 / 25000000 = 84.00446800%`**.
+  * Pure 256-bit FLINT/Arb lower endpoint: `84.0044701414%`.
+  * Conservative Gevrey-2 `C^infty` interior-support taper (`eps = 10^(-12)`): `>= 84.0044701176% > 21001117 / 25000000`.
+  * Improvement: **`+0.019380 pp`** rational (`+0.019382 pp` Arb) above v1.0.0 Track 12 (`83.98508800%`), and **`+0.104008 pp`** rational (`+0.104010 pp` Arb) above Knausgaard's October 6, 2026 record (`arXiv:2610.08965`, `1645064 / 1960733 = 83.90045968%`).
+* **Simple and On-Line Zeros (Target 1, Scalar Two-Envelope Product Ansatz):**
+  * Exact certified rational bound: **`liminf_(T -> infinity) N_on^(1)(T) / N(T) >= 33693909 / 50000000 = 67.38781800%`**.
+  * Pure 256-bit FLINT/Arb lower endpoint: `67.3878201275%`.
+  * Conservative Gevrey-2 `C^infty` interior-support taper (`eps = 10^(-12)`): `>= 67.3878201197% > 33693909 / 50000000`.
+  * Improvement: **`+0.003998 pp`** rational (`+0.004000 pp` Arb) above v1.0.0 Track 12 (`67.38382000%`), and **`+0.033998 pp`** rational (`+0.034000 pp` Arb) above Knausgaard Oct 6, 2026 (`1669159 / 2478195 = 67.35382002%`).
+
+### 1.2 Preserved v1.0.0 Track 12 Baselines (Single-Envelope Product Ansatz)
 
 * **Simple and On-Line Zeros (Target 1, Scalar All-R Product Ansatz, `M = 10` Harmonics):**
   * Exact certified rational bound: `liminf_(T -> infinity) N_on^(1)(T) / N(T) >= 3369191 / 5000000 = 67.38382000%`.
@@ -30,14 +45,20 @@ No compiled `.dll`/`.so` binaries and no `.lake` build caches are bundled in thi
 * `PREPRINT_UNCONDITIONAL_SINGLE_ZETA_FOURIER_PRODUCT_BOUNDS.tex`: Complete camera-ready LaTeX manuscript (`article` class, standard AMS/booktabs/hyperref/geometry packages only).
 * `CLAIM_LEDGER.md`: Strictly tiered five-level epistemic ledger separating Lean kernel proofs, 256-bit Arb plus `__int128` C continuous certificates, analytic proofs, empirical sanity audits, and explicit non-claims.
 * `CITATION.cff`, `LICENSE`, `NOTICE`: Apache-2.0 license, software citation metadata, upstream attributions, and AI-assisted research disclosure.
-* `src/fourier_audit.c`: Freestanding C11 zero-float `__int128` continuous interval verification engine (SHA-256 `a6822b817b1c382380bc4dc15223ee3ab7fa36f154f1296e3ee97496b2108a13`), implementing exact 2-endpoint affine Taylor plus PSD-cone concavity plus Gershgorin `E_2` Sylvester PD verification with portable `EXPORT_API` symbol visibility across Windows, Linux, and macOS.
+* `RELEASE_NOTES_v2.0.0.md`: Complete changelog, v2.0.0 records, hardening summary, and epistemic disclosure.
+* `src/fourier_audit_t12b.c`: Hardened cross-platform freestanding C11 zero-float `__int128` Two-Envelope engine (`AUDIT_EXPORT` macro, `r_hi_int < 0`, `m_begin < 0`, and `NULL` guards; zero warnings on Windows, Linux, and macOS).
+* `src/verify_certificate_t12b.py`: Standalone zero-trust pure 256-bit FLINT/Arb Two-Envelope verifier with portable compiler detection and CLI overrides (`python src/verify_certificate_t12b.py`).
+* `src/validate_two_envelope_admissibility.py`: Pure 256-bit Arb validation of `q(t) = sin(pi t)`, `Q_2 = q * q_tilde`, universal decay, and zero interlacing.
+* `certificates/track12b_certificate.json`: Exact rational v2.0.0 Two-Envelope certificates (`p_S`, `p_D`, 28-term Beurling-Selberg majorants, `b_int`/`c_int`, and `2 x 2` matrix `b*_int`/`c*_int`).
+* `audit/TRACK12B_TWO_ENVELOPE_84_REPORT.md`, `audit/TRACK12BR_HOSTILE_TWO_ENVELOPE_AUDIT_REPORT.md`, `audit/hostile_audit_t12b.py`, and `audit/hostile_audit_t12b_results.json`: Complete Track 12B report and Track 12B-R zero-shared-code hostile referee audit harness and results (PASS, 0 fatal defects).
+* `src/fourier_audit.c`: Preserved v1.0.0 freestanding C11 zero-float `__int128` continuous interval verification engine (SHA-256 `a6822b817b1c382380bc4dc15223ee3ab7fa36f154f1296e3ee97496b2108a13`), implementing exact 2-endpoint affine Taylor plus PSD-cone concavity plus Gershgorin `E_2` Sylvester PD verification with portable `EXPORT_API` symbol visibility across Windows, Linux, and macOS.
 * `src/verify_certificate_t12.py`: Standalone zero-trust pure 256-bit FLINT/Arb verifier re-checking all six certification stages, worst-box zero-C-table cross-checks, and explicit `eps = 10^(-12)` Gevrey-2 `C^infty` tapers in roughly 31 to 37 seconds.
 * `src/track12_optimizer_and_certifier.py`: Full end-to-end sparse interior-point optimizer and certificate generator (reproduces `certificates/track12_certificate.json` from scratch in roughly 5 minutes).
 * `certificates/track12_certificate.json`: Exact rational coefficients (`p_S`, `p_D`, 28-term Beurling-Selberg majorants, scalar `b_int` and `2 x 2` matrix `b11_int, b12_int, b22_int` integers scaled by `10^9`, rational `delta`, `tau`, `rho`, `rho_1`, `rho_2`) and SHA-256 verification receipts.
 * `audit/TRACK12_WORLD_RECORD_PUSH_REPORT.md`: Complete Track 12 engineering and certification report.
 * `audit/TRACK12R_HOSTILE_MATRIX_AUDIT_REPORT.md`: Complete Track 12R hostile referee audit report (PASS).
 * `audit/hostile_audit_t12.py` and `audit/hostile_audit_t12_results.json`: Zero-shared-code independent adversarial audit harness (fresh 64-point Arb Gauss-Legendre quadrature, orthogonal direct eigenvalue certification on top-120 tightest boxes, 7 synthetic C trap tests, and 10,000 random `{1, 2}` ensembles) plus archived JSON output.
-* `lean4/`: Complete Lean v4.35.0 + Mathlib (`56a005855ea17e0b0958f73ec801ae140b0a1679`) formalization (`lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `src/Track13.lean`, `src/Track13/HuberInequality.lean`, `src/Track13/ProductAnsatz.lean`, `src/Track13/SideConditions.lean`, `src/Track13/WorldRecordBounds.lean`, `VerifyAxioms.lean`, `LEAN4_TRACK12_FORMALIZATION_RECEIPT.md`, and `verify_axioms_output.txt`).
+* `lean4/`: Complete Lean v4.35.0 + Mathlib (`56a005855ea17e0b0958f73ec801ae140b0a1679`) formalization covering 71 audited theorems (`0 sorry`, `0` global axioms): all 51 v1.0.0 Track 13 modules (`HuberInequality`, `ProductAnsatz`, `SideConditions`, `WorldRecordBounds`) plus 20 new Track 13B Two-Envelope theorems (`TwoEnvelopeAnsatz.lean`, `WorldRecordBounds2Env.lean`), `VerifyAxioms.lean`, `LEAN4_TRACK13B_TWO_ENVELOPE_RECEIPT.md`, and `verify_axioms_output.txt`.
 * `SHA256SUMS.txt`: Alphabetical POSIX-path SHA-256 manifest covering every payload file in this release.
 
 ## 3. Step-by-Step Reproducibility Guide

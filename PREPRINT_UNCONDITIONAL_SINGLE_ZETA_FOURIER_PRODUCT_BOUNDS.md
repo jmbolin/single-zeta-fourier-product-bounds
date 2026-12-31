@@ -2,11 +2,22 @@
 
 * **Author:** Jason Matthew Bolin (ORCID: 0009-0003-6792-0370)
 * **Affiliation:** JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida, USA
-* **Date:** December 31, 2026 (Release v1.0.0)
+* **Date:** December 31, 2026 (Release v2.0.0 — Cumulative with v1.0.0 Baselines)
 * **License:** Apache License, Version 2.0
-* **Publication Gate Notice:** Passed two independent automated hostile audits (Track 11R and Track 12R) plus deterministic Lean v4.35.0 + Mathlib kernel verification across 51 theorems; pending external human peer review.
+* **Publication Gate Notice:** Passed three independent automated hostile audits (Track 11R, Track 12R, and Track 12B-R) plus deterministic Lean v4.35.0 + Mathlib kernel verification across 71 theorems; pending external human peer review.
 
 ## Abstract
+
+We prove two improved unconditional lower bounds for the proportion of simple critical-line zeros and distinct zeros of the single Riemann zeta function `zeta(s)`, without assuming the Riemann Hypothesis, any zero-density hypothesis, or any unproven prime-side Large Sieve estimate. Specifically, let `N(T)` count the non-trivial zeros of `zeta(s)` with `0 < Im(rho) <= T` (with multiplicity), `N_on^(1)(T)` count those that are simple and lie on the critical line `Re(rho) = 1/2`, and `N_dist(T)` count the distinct non-trivial zeros without multiplicity. In Release v2.0.0, introducing Theorem 2.4 (the Two-Envelope All-`R` Fourier Product-Ansatz Theorem with odd interlaced auxiliary profile `q(t) = sin(pi t)`, `qhat(0) = 0`), we prove unconditionally that
+
+* `liminf_(T -> infinity) N_on^(1)(T) / N(T) >= 33693909 / 50000000 = 67.38781800%` (Arb lower endpoint `67.3878201275%`, Gevrey-2 `eps = 10^(-12)` taper `>= 67.3878201197%`),
+* `liminf_(T -> infinity) N_dist(T) / N(T) >= 21001117 / 25000000 = 84.00446800%` (Arb lower endpoint `84.0044701414%`, Gevrey-2 `eps = 10^(-12)` taper `>= 84.0044701176%`, strictly breaking the `84.00%` barrier),
+
+superseding both our preserved v1.0.0 Track 12 single-envelope records (`3369191 / 5000000 = 67.38382000%` and `1312267 / 1562500 = 83.98508800%`) and the October 6, 2026 records of Kristian Muri Knausgaard (`arXiv:2610.08965`, `67.35382002%` and `83.90045968%`) by `+0.033998 pp` (`+0.034000 pp` Arb) and `+0.104008 pp` (`+0.104010 pp` Arb), respectively. All algebraic, matrix-trace Huber, Sylvester/Gershgorin, Two-Envelope minorant (entrywise `C_ab <= 0`, zero matrix-NSD requirement, terminal `c_K = 0`), side-condition, and rational certificate reductions are machine-checked in Lean v4.35.0 + Mathlib (`71` theorems, `0 sorry`, `0` global axioms, strictly `[propext, Classical.choice, Quot.sound]`), while continuous Fourier and Beurling-Selberg inequalities are certified externally from exact rational coefficients in pure 256-bit FLINT/Arb plus freestanding zero-float `__int128` C11 and independently audited with zero shared code (Track 12R and Track 12B-R PASS).
+
+The remainder of the manuscript preserves the full v1.0.0 Track 12 derivation; full Theorem 2.4 (`q(t) = sin(pi t)`) proof details, `Q_2 = q * q_tilde` formulas, and exact Track 12B/12B-R certification logs are archived verbatim in `audit/TRACK12B_TWO_ENVELOPE_84_REPORT.md` and `audit/TRACK12BR_HOSTILE_TWO_ENVELOPE_AUDIT_REPORT.md`.
+
+### Preserved v1.0.0 Abstract (Single-Envelope Track 12 Baseline)
 
 We prove two improved unconditional lower bounds for the proportion of simple critical-line zeros and distinct zeros of the single Riemann zeta function `zeta(s)`, without assuming the Riemann Hypothesis, any zero-density hypothesis, or any unproven prime-side Large Sieve estimate. Specifically, let `N(T)` count the non-trivial zeros of `zeta(s)` with `0 < Im(rho) <= T` (with multiplicity), `N_on^(1)(T)` count those that are simple and lie on the critical line `Re(rho) = 1/2`, and `N_dist(T)` count the distinct non-trivial zeros without multiplicity. We prove unconditionally that
 

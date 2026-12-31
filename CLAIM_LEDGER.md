@@ -1,10 +1,21 @@
-# Master Claim Ledger (Release v1.0.0)
+# Master Claim Ledger (Release v2.0.0 — Cumulative with v1.0.0 Baselines)
 
-* **Release:** Bolin 2026 Unconditional Single-Zeta Records Package v1.0.0
+* **Release:** Bolin 2026 Unconditional Single-Zeta Records Package v2.0.0
 * **Author:** Jason Matthew Bolin (ORCID: 0009-0003-6792-0370, JBOSI LLC, Independent Research Division, Stuart and Juno Beach, Florida, USA)
 * **Date:** December 31, 2026
 * **Scope:** Unconditional lower bounds on simple on-line zeros and distinct zeros of the single Riemann zeta function (zero Riemann Hypothesis, zero zero-density hypothesis, zero unproven prime-side Large Sieve estimate).
-* **Publication Gate Status:** Passed two independent automated hostile audits (Track 11R and Track 12R) plus deterministic Lean v4.35.0 kernel verification across 51 theorems; pending external human peer review.
+* **Publication Gate Status:** Passed three independent automated hostile audits (Track 11R, Track 12R, and Track 12B-R) plus deterministic Lean v4.35.0 kernel verification across 71 theorems (51 Track 13 v1.0.0 + 20 Track 13B v2.0.0); pending external human peer review.
+
+## Release v2.0.0 Addendum: Theorem 2.4 Two-Envelope >84.00% Records (Track 12B + 12B-R PASS + Track 13B Lean v4.35.0)
+
+* **Target 2 (Distinct Zeros, `2 x 2` Matrix Two-Envelope, `q(t) = sin(pi t)`, `12` harmonics, lattice `20/240`):** `liminf N_dist(T)/N(T) >= 21001117 / 25000000 = 84.00446800%` (pure 256-bit Arb lower endpoint `84.0044701414%`, conservative Gevrey-2 `eps = 10^(-12)` taper `>= 84.0044701176%`, strictly breaking `84 / 100`, Track 12 `83.98508800%`, and Knausgaard Oct 6, 2026 `83.90045968%`).
+* **Target 1 (Simple & On-Line Zeros, Scalar Two-Envelope, `q(t) = sin(pi t)`, `12` harmonics, lattice `24/384`):** `liminf N_on^(1)(T)/N(T) >= 33693909 / 50000000 = 67.38781800%` (pure 256-bit Arb lower endpoint `67.3878201275%`, conservative Gevrey-2 `eps = 10^(-12)` taper `>= 67.3878201197%`, strictly beating Track 12 `67.38382000%` and Knausgaard Oct 6, 2026 `67.35382002%`).
+* **Lean v4.35.0 Track 13B Extension (20 New Audited Theorems, 71 Total):** `TwoEnvelopeAnsatz.lean` (5 theorems: scalar & `2 x 2` minorants requiring only entrywise `C_ab <= 0`, terminal tail PSD with `c_K = 0`, Finset diagonal extractions with `qhat(0) = 0`) and `WorldRecordBounds2Env.lean` (15 theorems: exact `3e-10` widened rational enclosures simultaneously covering untapered and conservative Gevrey-2 `eps = 10^(-12)` tapers, beating `84/100`, Track 12, and Knausgaard, plus typed window/record reductions). Strictly `[propext, Classical.choice, Quot.sound]`, 0 `sorry`, 0 global axioms.
+* **Track 12B-R Hostile Audit (PASS, 0 Fatal Defects):** Cross-checked `qhat(u) = +i * 4 u cos(pi u) / (pi (4 u^2 - 1))`, `Q_2 = q * q_tilde`, 25-point terminal tail PSD, 9 synthetic C traps (Trap 9 hardened in v2.0.0: `r_hi_int < 0` returns `-1`, `m_begin < 0` and `NULL` guards present, portable `#ifdef _WIN32` `AUDIT_EXPORT`), orthogonal 1st-order Weyl-MVT on tightest 100 boxes, 10,000 random `{1, 2}` ensembles, and 50 finite `L = 300` mixed sequences.
+
+---
+
+## Preserved v1.0.0 Track 12 / 12R / 13 Ledger
 
 Every substantive claim in this release is assigned to exactly one primary evidentiary tier below.
 

@@ -123,3 +123,49 @@ dependencies via `#print axioms`. Every single theorem MUST depend strictly on a
 #print axioms Track13.target1_simple_online_record
 #print axioms Track13.target2_distinct_zeros_window_bound
 #print axioms Track13.target2_distinct_zeros_record
+
+-- 5. TwoEnvelopeAnsatz.lean (Track 13B, Theorem 2.4)
+#check @Track13.two_envelope_scalar_minorant
+#check @Track13.two_envelope_matrix2x2_minorant
+#check @Track13.two_envelope_terminal_tail_2x2_psd
+#check @Track13.two_envelope_scalar_step
+#check @Track13.two_envelope_matrix2x2_step
+
+#print axioms Track13.two_envelope_scalar_minorant
+#print axioms Track13.two_envelope_matrix2x2_minorant
+#print axioms Track13.two_envelope_terminal_tail_2x2_psd
+#print axioms Track13.two_envelope_scalar_step
+#print axioms Track13.two_envelope_matrix2x2_step
+
+-- 6. WorldRecordBounds2Env.lean (Track 13B, >84.00% Two-Envelope Records)
+#check @Track13.target1_2env_beats_knausgaard
+#check @Track13.target1_2env_beats_track12
+#check @Track13.target2_2env_beats_knausgaard
+#check @Track13.target2_2env_beats_track12
+#check @Track13.target2_2env_breaks_84_percent
+#check @Track13.t1b_large_sieve_check
+#check @Track13.t1b_side_conditions_check
+#check @Track13.t1b_rational_certificate_bound
+#check @Track13.t2b_large_sieve_check
+#check @Track13.t2b_side_conditions_check
+#check @Track13.t2b_rational_certificate_bound
+#check @Track13.target1_2env_window_bound
+#check @Track13.target1_2env_record
+#check @Track13.target2_2env_window_bound
+#check @Track13.target2_2env_record
+
+#print axioms Track13.target1_2env_beats_knausgaard
+#print axioms Track13.target1_2env_beats_track12
+#print axioms Track13.target2_2env_beats_knausgaard
+#print axioms Track13.target2_2env_beats_track12
+#print axioms Track13.target2_2env_breaks_84_percent
+#print axioms Track13.t1b_large_sieve_check
+#print axioms Track13.t1b_side_conditions_check
+#print axioms Track13.t1b_rational_certificate_bound
+#print axioms Track13.t2b_large_sieve_check
+#print axioms Track13.t2b_side_conditions_check
+#print axioms Track13.t2b_rational_certificate_bound
+#print axioms Track13.target1_2env_window_bound
+#print axioms Track13.target1_2env_record
+#print axioms Track13.target2_2env_window_bound
+#print axioms Track13.target2_2env_record
